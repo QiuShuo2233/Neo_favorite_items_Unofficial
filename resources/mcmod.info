@@ -1,0 +1,15 @@
+[
+  {
+    "modid": "neo_favorite_items",
+    "name": "Neo Favorite Items",
+    "description": "Inventory favorites with optional server-side protection. Unofficial 1.12.2 port based on Neo Favorite Items by Yuyears.\nQiuShuo - Unofficial 1.12.2 port GitHub: https://github.com/QiuShuo2233/Neo_favorite_items_Unofficial\nbeipuo - Nova CLR GitHub: https://github.com/beipuo/NeoFavoriteItems-Nova",
+    "version": "1.12.2-1.5.2",
+    "mcversion": "1.12.2",
+    "url": "https://github.com/Yuyears/NeoFavoriteItems",
+    "authorList": [
+      "Yuyears (original)",
+      "beipuo (Nova CLR)",
+      "QiuShuo (Unofficial Forge 1.12.2 port)"
+    ]
+  }
+]

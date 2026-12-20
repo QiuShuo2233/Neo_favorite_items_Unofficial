@@ -1,0 +1,116 @@
+Nova Engineering maintenance, 2026-12-20
+NFI JAR SHA-256: CC3617187A324C8121320A1091508EBEF5609AFA2852BCF779FACC644B84C5E6
+Actual targeted mod versions: Cleanroom 0.6.13-alpha, BogoSorter 1.6.4, AE2 Supergiant 1.1.3, Mouse Tweaks 3.2.1, ModularUI 3.3.0.
+Tests ran in new isolated integrated worlds. Inputs were simulated through NFI pointer events and native BogoSorter and AE2 packet senders. Original instance and saves were not modified. The baseline used the original complete-credit JAR and the earlier 22-assertion subset. The final 46-check run added real ME crafting terminal and actual sorting checks; 35-check AE2S 1.2.5 regression on earlier Cleanroom also passed. Full modpack and remote server were not tested.
+
+Nova baseline
+CHECK OK server received locks
+CHECK FAIL server vanilla sort preserves slots and total 42
+CHECK OK server wrapped sort preserves slots and total 42
+CHECK FAIL Bogo hotbar swap protected
+CHECK FAIL client vanilla sort preserves slots and total 42
+CHECK OK client wrapped sort preserves slots and total 42
+CHECK FAIL chest space+left press forward
+CHECK FAIL chest forward moved 0
+CHECK FAIL chest source unlocked slots moved
+CHECK FAIL chest space+left press reverse
+CHECK OK chest reverse remains 0
+CHECK OK open AE2S cell
+CHECK FAIL AE native press and release consumed 15
+CHECK FAIL AE stored 0/0 expected 17/13
+CHECK OK AE locks unchanged
+CHECK FAIL AE native press and release consumed 9
+CHECK FAIL AE stored 0/0 expected 34/26
+CHECK OK AE locks unchanged
+CHECK FAIL AE native press and release consumed 0
+CHECK FAIL AE stored 0/0 expected 34/29
+CHECK OK AE locks unchanged
+CHECK FAIL AE client synchronized
+CHECK DONE failures=14
+
+Nova final
+CHECK OK server received locks
+CHECK OK server vanilla sort preserves slots and total 42
+CHECK OK server vanilla unlocked stacks actually sorted
+CHECK OK server wrapped sort preserves slots and total 42
+CHECK OK server wrapped unlocked stacks actually sorted
+CHECK OK Bogo hotbar swap protected
+CHECK OK client vanilla sort preserves slots and total 42
+CHECK OK client vanilla unlocked stacks actually sorted
+CHECK OK client wrapped sort preserves slots and total 42
+CHECK OK client wrapped unlocked stacks actually sorted
+CHECK OK chest space+left press forward
+CHECK OK Bogo native shortcut sent
+CHECK OK chest forward moved 30
+CHECK OK chest source unlocked slots moved
+CHECK OK chest space+left press reverse
+CHECK OK Bogo native shortcut sent
+CHECK OK chest reverse remains 0
+CHECK OK open AE2S cell
+CHECK OK AE native press and release consumed 15
+CHECK OK AE stored 17/13 expected 17/13
+CHECK OK AE locks unchanged
+CHECK OK AE native press and release consumed 9
+CHECK OK AE stored 34/26 expected 34/26
+CHECK OK AE locks unchanged
+CHECK OK AE native press and release consumed 0
+CHECK OK AE stored 34/29 expected 34/29
+CHECK OK AE locks unchanged
+CHECK OK AE client synchronized
+CHECK OK real ME crafting terminal built
+CHECK OK ME network active
+CHECK OK real crafting terminal GUI
+CHECK OK AE native press and release consumed 15
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 17/13 expected 17/13
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK AE native press and release consumed 9
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 34/26 expected 34/26
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK AE native press and release consumed 21
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 51/44 expected 51/44
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK DONE failures=0
+
+AE2S 1.2.5 final
+CHECK OK lock synced
+CHECK OK open AE2S cell
+CHECK OK query size compatible
+CHECK OK capability requested
+CHECK OK legacy request
+CHECK OK server adapter installed
+CHECK OK reply size modern=false
+CHECK OK permissions and response modern=false
+CHECK OK reply size modern=true
+CHECK OK permissions and response modern=true
+CHECK OK hit 15
+CHECK OK space left 15 consumed down=true
+CHECK OK space left 15 consumed down=false
+CHECK OK pass AE action 15
+CHECK OK native GUI cursor empty 15
+CHECK OK storage 17/13 expected 17/13
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 9
+CHECK OK space left 9 consumed down=true
+CHECK OK space left 9 consumed down=false
+CHECK OK pass AE action 9
+CHECK OK native GUI cursor empty 9
+CHECK OK storage 34/26 expected 34/26
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 0
+CHECK OK space left 0 consumed down=true
+CHECK OK space left 0 consumed down=false
+CHECK OK pass AE action 0
+CHECK OK native GUI cursor empty 0
+CHECK OK storage 34/29 expected 34/29
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK client inventory synced
+CHECK DONE

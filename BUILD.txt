@@ -1,0 +1,51 @@
+Neo Favorite Items · unofficial legacy port 1.5.2 for Forge 1.12.2
+2026-12-19. GPL-3.0. License in resources/LICENSE.
+Original project by Yuyears at https://github.com/Yuyears/NeoFavoriteItems, version 0.0.2.
+Configuration, UI, TOML, art and overlay pipeline adapted from beipuo NeoFavoriteItems-Nova 1.12.2-clr d4ebd19 and Yuyears main c85f765.
+Modified 2026-12-18 for Java 8, SRG, Forge events, settings migration, synchronized server rules and legacy slot protection.
+https://github.com/beipuo/NeoFavoriteItems-Nova/tree/1.12.2-clr
+The legacy package replaces high-version mixins, networking, config and renderer with a
+Java 8 Forge client and server implementation. No required third-party integration.
+
+Use a recent JDK with --release 8 (tested with JDK 25), Python 3, and local dependencies.
+From this directory, run the following, substituting your actual files and classpaths.
+
+python build.py client-1.12.2.jar forge-1.12.2-14.23.5.2860-universal.jar "path/to/libraries/*" "path/to/asm-9.9.jar;path/to/asm-commons-9.9.jar"
+
+The third argument must include LWJGL 2.9.4, Log4j API, Guava and the 1.12.2 library set.
+Use the platform classpath separator. On Windows it is a semicolon. Use a colon on Linux.
+The script maps a temporary compile-only API to SRG names using Forge's own mappings.
+It produces rebuilt.jar with only the mod classes and resources. The game and its
+libraries are not distributed. Check.java in tests is a separate integration test mod,
+intended exclusively for a disposable client with an empty game directory.
+The library classpath must include LaunchWrapper and ASM 5.2 (asm-debug-all).
+manifest.mf registers the client and server click transformer. No game libraries are bundled.
+Compile one test at a time with the SRG API, mod classes, and libraries on the
+classpath. Each test is a standalone Forge mod and starts a disposable world.
+Check.java runs on vanilla Forge with LWJGL2, or on Cleanroom with BogoSorter.
+BagCheck.java requires Ender Utilities 0.7.15 and LWJGL2.
+AeCheck.java uses AE2 UEL v0.56.8-novaeng_ver, AE2Enhanced 1.5.2-hotfix-2,
+BaublesEX and HEI on Cleanroom. It builds a powered ME chest in a disposable world. Java 25 needs JAXB 2.x on the test classpath for AE grid persistence.
+
+ServerCheck.java is a client test only. Use a disposable Forge 2860 test world
+with this mod and creative mode at 127.0.0.1 port 25467, or set -Dnfi.local=true
+to run against a new integrated world. The test clears and changes the test
+player inventory. Never run test classes against an existing game or world.
+The production server needs only the rebuilt mod jar. No test mod is required.
+
+
+2026-12-19: added configurable protection, per-slot rules, persistence, diagnostics and multiplayer enforcement. tests/ contains separate integration harnesses for isolated game installations. Exclude tests from the release build.
+
+1.5.1 changes (2026-12-19): native batch filters, Ender Utilities sockets, diagnostic rotation.
+Check.java needs a copied v1.5.0 test record at config/NFI/legacy151.bin (mask 0x18800000205,
+default policy). Do not use an actual player profile. Never distribute runtime libraries.
+
+1.5.2 adds rule help, reverse cycling, change checkpoints, pickup filters and hand-use tests.
+
+Same version maintenance build. The unused bit 28 distinguishes the new independent manual stacking and ground pickup settings. The version remains 1.12.2-1.5.2. AE tests use AE2 UEL 0.56.7 with AE2Enhanced 1.5.4-fix4, BogoSorter 1.6.2, Botania and Astral Sorcery in a disposable environment.
+
+Forestry 5.8.2.427 pickup and AE2 Supergiant 1.2.5 MOVE_REGION fixes. Compile tests separately in a disposable game directory. Never include tests in the production mod. NativeCheck uses SimInput and sim.mf. FallbackCheck uses SimClient and client.mf. SuperCheck and AeCheck are independent test mods.
+
+Unofficial Forge 1.12.2 port by QiuShuo: https://github.com/QiuShuo2233/Neo_favorite_items_Unofficial
+
+2026-12-20 Nova Engineering compatibility maintenance (1.5.2): BogoSorter 1.6.4 sort candidate resolution and hotbar swap protection, paired BogoSorter shortcuts, and one-shot AE2S region actions. NovaMaintenanceCheck.java uses actual BogoSorter 1.6.4 and AE2S 1.1.3 on an isolated Cleanroom 0.6.13-alpha installation. It creates a new test world, a chest, a portable cell and a powered ME crafting terminal; never load the test mod with a real world.

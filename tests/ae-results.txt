@@ -1,0 +1,238 @@
+baseline 0
+CHECK OK lock synced
+CHECK OK open AE2S cell
+CHECK OK hit 15
+CHECK FAIL
+java.lang.AssertionError: space left 15 down=true
+sg 23
+CHECK OK lock synced
+CHECK OK open AE2S cell
+CHECK OK hit 15
+CHECK OK space left 15 down=true
+CHECK OK space left 15 down=false
+CHECK OK pass AE action 15
+CHECK OK storage 17/13 expected 17/13
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 9
+CHECK OK space left 9 down=true
+CHECK OK space left 9 down=false
+CHECK OK pass AE action 9
+CHECK OK storage 34/26 expected 34/26
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 0
+CHECK OK space left 0 down=true
+CHECK OK space left 0 down=false
+CHECK OK pass AE action 0
+CHECK OK storage 34/29 expected 34/29
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK DONE
+native 35
+SIM_INPUT ae2.client.gui.AEBaseGui 4
+SIM_INPUT mycraft.yuyears.neofavoriteitems.legacy.ClickGuard 1
+CHECK OK lock synced
+CHECK OK open AE2S cell
+CHECK OK query size compatible
+CHECK OK capability requested
+CHECK OK legacy request
+CHECK OK server adapter installed
+CHECK OK reply size modern=false
+CHECK OK permissions and response modern=false
+CHECK OK reply size modern=true
+CHECK OK permissions and response modern=true
+CHECK OK hit 15
+CHECK OK space left 15 down=true
+CHECK OK space left 15 down=false
+CHECK OK pass AE action 15
+CHECK OK native GUI cursor empty 15
+CHECK OK storage 17/13 expected 17/13
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 9
+CHECK OK space left 9 down=true
+CHECK OK space left 9 down=false
+CHECK OK pass AE action 9
+CHECK OK native GUI cursor empty 9
+CHECK OK storage 34/26 expected 34/26
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 0
+CHECK OK space left 0 down=true
+CHECK OK space left 0 down=false
+CHECK OK pass AE action 0
+CHECK OK native GUI cursor empty 0
+CHECK OK storage 34/29 expected 34/29
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK client inventory synced
+CHECK DONE
+fallback 26
+CHECK OK server lock mask cleared
+CHECK OK open AE2S cell
+CHECK OK client-only mode
+CHECK OK hit 15
+CHECK OK suppress original batch 15 down=true
+CHECK OK suppress original batch 15 down=false
+CHECK OK strict leaves entire group
+CHECK OK hit 15
+CHECK OK suppress original batch 15 down=true
+CHECK OK suppress original batch 15 down=false
+CHECK OK storage 17/13 expected 17/13
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 9
+CHECK OK suppress original batch 9 down=true
+CHECK OK suppress original batch 9 down=false
+CHECK OK storage 34/26 expected 34/26
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 0
+CHECK OK suppress original batch 0 down=true
+CHECK OK suppress original batch 0 down=false
+CHECK OK storage 34/29 expected 34/29
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK client inventory synced
+CHECK DONE
+nova 138
+CHECK OK BogoSorter mirror
+CHECK OK BogoSorter unlock
+CHECK OK persistence
+CHECK OK drop in GUI
+CHECK OK number swap
+CHECK OK unlocked slot
+CHECK OK drop press consumed
+CHECK OK 36 player slots GuiCraftingTerm
+CHECK OK press/release 0 0 true
+CHECK OK bypass 0
+CHECK OK press/release 0 0 false
+CHECK OK bypass 0
+CHECK OK AE held 0 0
+CHECK OK AE shift 0 0
+CHECK OK press/release 0 1 true
+CHECK OK bypass 0
+CHECK OK press/release 0 1 false
+CHECK OK bypass 0
+CHECK OK AE held 0 1
+CHECK OK AE shift 0 1
+CHECK OK press/release 9 0 true
+CHECK OK bypass 9
+CHECK OK press/release 9 0 false
+CHECK OK bypass 9
+CHECK OK AE held 9 0
+CHECK OK AE shift 9 0
+CHECK OK press/release 9 1 true
+CHECK OK bypass 9
+CHECK OK press/release 9 1 false
+CHECK OK bypass 9
+CHECK OK AE held 9 1
+CHECK OK AE shift 9 1
+CHECK OK press/release 35 0 true
+CHECK OK bypass 35
+CHECK OK press/release 35 0 false
+CHECK OK bypass 35
+CHECK OK AE held 35 0
+CHECK OK AE shift 35 0
+CHECK OK press/release 35 1 true
+CHECK OK bypass 35
+CHECK OK press/release 35 1 false
+CHECK OK bypass 35
+CHECK OK AE held 35 1
+CHECK OK AE shift 35 1
+CHECK OK terminal same default press release 0
+CHECK OK terminal default held same 0
+CHECK OK terminal single deny over global allow 0
+CHECK OK terminal single allow over global deny 0
+CHECK OK terminal restored inheritance 0
+CHECK OK terminal same default press release 1
+CHECK OK terminal default held same 1
+CHECK OK terminal single deny over global allow 1
+CHECK OK terminal single allow over global deny 1
+CHECK OK terminal restored inheritance 1
+CHECK OK terminal no cursor loss 31 + 27
+CHECK OK space from unlocked
+CHECK OK AE native region available
+CHECK OK locked anchor accepted
+CHECK OK free click
+CHECK OK space release
+CHECK OK lock from AE
+CHECK OK shared lock
+CHECK OK unaffected hotbar
+CHECK OK new lock
+CHECK OK 36 player slots GuiOmniTerm
+CHECK OK press/release 0 0 true
+CHECK OK bypass 0
+CHECK OK press/release 0 0 false
+CHECK OK bypass 0
+CHECK OK AE held 0 0
+CHECK OK AE shift 0 0
+CHECK OK press/release 0 1 true
+CHECK OK bypass 0
+CHECK OK press/release 0 1 false
+CHECK OK bypass 0
+CHECK OK AE held 0 1
+CHECK OK AE shift 0 1
+CHECK OK press/release 9 0 true
+CHECK OK bypass 9
+CHECK OK press/release 9 0 false
+CHECK OK bypass 9
+CHECK OK AE held 9 0
+CHECK OK AE shift 9 0
+CHECK OK press/release 9 1 true
+CHECK OK bypass 9
+CHECK OK press/release 9 1 false
+CHECK OK bypass 9
+CHECK OK AE held 9 1
+CHECK OK AE shift 9 1
+CHECK OK press/release 35 0 true
+CHECK OK bypass 35
+CHECK OK press/release 35 0 false
+CHECK OK bypass 35
+CHECK OK AE held 35 0
+CHECK OK AE shift 35 0
+CHECK OK press/release 35 1 true
+CHECK OK bypass 35
+CHECK OK press/release 35 1 false
+CHECK OK bypass 35
+CHECK OK AE held 35 1
+CHECK OK AE shift 35 1
+CHECK OK terminal same default press release 0
+CHECK OK terminal default held same 0
+CHECK OK terminal single deny over global allow 0
+CHECK OK terminal single allow over global deny 0
+CHECK OK terminal restored inheritance 0
+CHECK OK terminal same default press release 1
+CHECK OK terminal default held same 1
+CHECK OK terminal single deny over global allow 1
+CHECK OK terminal single allow over global deny 1
+CHECK OK terminal restored inheritance 1
+CHECK OK terminal no cursor loss 31 + 27
+CHECK OK space from unlocked
+CHECK OK AE native region available
+CHECK OK locked anchor accepted
+CHECK OK free click
+CHECK OK space release
+CHECK OK lock from AE
+CHECK OK shared lock
+CHECK OK unaffected hotbar
+CHECK OK new lock
+CHECK OK ME 1k cell installed
+CHECK OK powered ME grid
+CHECK OK server saw lock
+CHECK OK mapped ME group
+CHECK OK server terminal blocked held same 0
+CHECK OK server kept both stacks 0
+CHECK OK server terminal blocked held same 1
+CHECK OK server kept both stacks 1
+CHECK OK AE pickup with terminal open 0
+CHECK OK AE pickup with terminal open 1
+CHECK OK AE pickup with terminal open 2
+CHECK OK locked anchor grid +30 preserved7 hotbar4 actual=30
+CHECK OK free anchor total42
+CHECK OK zero energy retains items
+CHECK OK cell full
+CHECK OK make room for five
+CHECK OK partial insert 5 retained 6 locked 7 delta=5
+CHECK DONE
