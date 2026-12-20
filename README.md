@@ -36,7 +36,7 @@ Neo Favorite Items 可以为玩家的背包槽位添加收藏标记。将珍贵�
 - 可保护空槽、限制补入物品，并在物品耗尽后记忆其特征。
 - 提供兼容、增强、极限三档保护，以及普通绕过、长按防误触、强制死锁三种旁路策略。
 
-![背包收藏标记](docs/images/inventory-locking.png)
+![背包收藏标记](https://cdn.jsdelivr.net/gh/QiuShuo2233/Neo_favorite_items_Unofficial@4d18be47a756ad732d92cea5e4a6999624f14d44/docs/images/inventory-locking.png)
 
 ### 游戏内配置与个性化
 
@@ -49,7 +49,7 @@ Neo Favorite Items 可以为玩家的背包槽位添加收藏标记。将珍贵�
 
 | 全局锁定规则 | 单槽配置 |
 | --- | --- |
-| ![锁定规则](docs/images/lock-rules.png) | ![单槽拾取规则](docs/images/slot-settings.png) |
+| ![锁定规则](https://cdn.jsdelivr.net/gh/QiuShuo2233/Neo_favorite_items_Unofficial@4d18be47a756ad732d92cea5e4a6999624f14d44/docs/images/lock-rules.png) | ![单槽拾取规则](https://cdn.jsdelivr.net/gh/QiuShuo2233/Neo_favorite_items_Unofficial@4d18be47a756ad732d92cea5e4a6999624f14d44/docs/images/slot-settings.png) |
 
 ### 物品使用、拾取与自动化
 
@@ -73,7 +73,7 @@ Neo Favorite Items 可以为玩家的背包槽位添加收藏标记。将珍贵�
 
 | 转移前 | 转移后 |
 | --- | --- |
-| ![AE2S 转移前](docs/images/ae-transfer-before.png) | ![AE2S 转移后](docs/images/ae-transfer-after.png) |
+| ![AE2S 转移前](https://cdn.jsdelivr.net/gh/QiuShuo2233/Neo_favorite_items_Unofficial@4d18be47a756ad732d92cea5e4a6999624f14d44/docs/images/ae-transfer-before.png) | ![AE2S 转移后](https://cdn.jsdelivr.net/gh/QiuShuo2233/Neo_favorite_items_Unofficial@4d18be47a756ad732d92cea5e4a6999624f14d44/docs/images/ae-transfer-after.png) |
 
 ### 单人、联机与数据保存
 
