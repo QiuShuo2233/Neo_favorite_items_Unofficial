@@ -88,6 +88,15 @@ public final class Nfi {
     }
     private GuiContainer gesture;
     private int swallowed;
+    boolean capturingMouse() {
+        return gesture != null && gesture == Minecraft.func_71410_x().field_71462_r;
+    }
+    void applyMovedBits(long bits) {
+        long changed = (favorites.bits ^ bits) & ((1L << 41) - 1);
+        favorites.bits = bits;
+        for (; changed != 0; changed &= changed - 1)
+            sorting.change(favorites, Long.numberOfTrailingZeros(changed), options.sync && Minecraft.func_71410_x().func_71387_A());
+    }
     private void swallow(Event e,int button,boolean down){
         if(down && button>=0 && button<=2)swallowed|=1<<button;
         deny(e);
@@ -145,6 +154,7 @@ public final class Nfi {
         mc.func_152344_a(()->{
             if(mc.func_147114_u()!=ctx.netHandler||m.snapshot==null||mc.func_71387_A())return;
             if(m.supergiant)Batch.supergiantConnection=ctx.netHandler;
+            if(m.destinations)Batch.destinationConnection=ctx.netHandler;
             remotePersist=m.persist;remoteDeath=m.death;ServerConfigAccess.updateRules(m.snapshot);
             ServerConfigAccess.receive(true,m.edit,m.snapshot);
         });
@@ -231,13 +241,13 @@ public final class Nfi {
         Minecraft mc=Minecraft.func_71410_x();mc.func_152344_a(()->{
             Nfi n=ClickGuard.active;
             if(mc.func_147114_u()!=ctx.netHandler||n==null||mc.field_71439_g==null||state.revision<n.revision)return;
-            n.favorites.update(mc);n.favorites.bits=state.bits;n.favorites.mirrored&=state.bits;
+            n.favorites.update(mc);n.applyMovedBits(state.bits);
             Policy.client.from(state.policy);n.favorites.save();n.revision=state.revision;n.sent=null;n.sync();
         });
     }
     void sync(){
         Minecraft m=Minecraft.func_71410_x();
-        if(m.field_71439_g==null || m.func_147114_u()==null){if(lastConnection!=null)ServerConfigAccess.reset();Batch.supergiantConnection=null;lastConnection=null;sent=null;return;}
+        if(m.field_71439_g==null || m.func_147114_u()==null){if(lastConnection!=null)ServerConfigAccess.reset();Batch.supergiantConnection=Batch.destinationConnection=null;lastConnection=null;sent=null;return;}
         if(!m.func_71387_A() && !Entry.remote)return;
         if(lastConnection!=m.func_147114_u()){
             favorites.update(m);revision=0;
@@ -326,21 +336,25 @@ public final class Nfi {
             paint(s);e.setCanceled(true);return;
         }
         if(bypassing)return;
-        if(space&&button==0&&!marking&&Batch.playerSlot(g.field_147002_h,s)&&Batch.enabled(g)){
+        if(space&&(button==0||button==1&&Batch.supergiant(g.field_147002_h))&&!marking&&Batch.playerSlot(g.field_147002_h,s)&&Batch.enabled(g)){
             if(Batch.nativeRegion(g.field_147002_h)){
                 if((favorites.bits|favorites.bagBits)!=0&&Batch.supergiant(g.field_147002_h)){
                     if(down&&!Batch.sendSupergiantRegion(g,s))return;
-                    swallow(e,button,down);
+                    if(down)swallowed|=1<<button;
+                    e.setCanceled(true);
                 }
                 return;
             }
             if(ClickGuard.region(this,g.field_147002_h,s)){
                 if(down&&!Policy.client.strict())Batch.enqueue(this,g,s);
                 else if(down)Audit.log("严格模式阻止单端整区转移",false);
-                e.setCanceled(true);if(down)swallowed|=1;
+                e.setCanceled(true);if(down)swallowed|=1<<button;
                 return;
             }
         }
+        // External and virtual slots must reach the original GUI: it owns the
+        // item key/serial, cursor semantics and the correct network action.
+        if(space&&(button==0||button==1)&&!marking&&i<0&&Batch.enabled(g)&&Batch.inbound(g.field_147002_h))return;
         // BogoSorter handles the GUI event after NFI. Its paired shortcut
         // filters source and destination lists; a vanilla click is still
         // checked by ClickGuard if BogoSorter declines the gesture.

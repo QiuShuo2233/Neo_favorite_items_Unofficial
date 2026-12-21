@@ -1,4 +1,4 @@
-Neo Favorite Items · unofficial legacy port 1.5.2 for Forge 1.12.2
+Neo Favorite Items · unofficial legacy port 1.5.3 for Forge 1.12.2
 2026-12-19. GPL-3.0. License in resources/LICENSE.
 Original project by Yuyears at https://github.com/Yuyears/NeoFavoriteItems, version 0.0.2.
 Configuration, UI, TOML, art and overlay pipeline adapted from beipuo NeoFavoriteItems-Nova 1.12.2-clr d4ebd19 and Yuyears main c85f765.
@@ -49,3 +49,11 @@ Forestry 5.8.2.427 pickup and AE2 Supergiant 1.2.5 MOVE_REGION fixes. Compile te
 Unofficial Forge 1.12.2 port by QiuShuo: https://github.com/QiuShuo2233/Neo_favorite_items_Unofficial
 
 2026-12-20 Nova Engineering compatibility maintenance (1.5.2): BogoSorter 1.6.4 sort candidate resolution and hotbar swap protection, paired BogoSorter shortcuts, and one-shot AE2S region actions. NovaMaintenanceCheck.java uses actual BogoSorter 1.6.4 and AE2S 1.1.3 on an isolated Cleanroom 0.6.13-alpha installation. It creates a new test world, a chest, a portable cell and a powered ME crafting terminal; never load the test mod with a real world.
+
+2026-12-20 inbound maintenance (1.5.2). Shared quick-move candidate filtering for standard merge containers, Forge player inventory wrappers and AE2S. The source and destination checks follow the approach in beipuo's 1.12.2-clr branch (d4ebd19). No additional runtime dependency.
+The separate tests/InboundCheck.java harness uses the same isolated libraries as NovaMaintenanceCheck. Compile tests/PrepareBus.java with ASM 9 and ASM Tree. Run PrepareBus with the local MMCE 2.3.3 jar and an empty test class output folder as arguments. It keeps the two MMCE container classes for local testing, replacing the tile constructor with a disposable item handler. Compile InboundCheck and TakeKeys against the game API, NFI, the listed mods and libraries into that folder and package with tests/take.mf. Use only on a new disposable game profile. The test-only jar, MMCE and other third-party binaries are excluded from the distribution. See tests/inbound-results.txt for scope and results.
+
+2026-12-21 inventory protection and favorite tracking (1.5.2). Based on a comparison with beipuo/NeoFavoriteItems-Nova 1.12.2-clr at d4ebd19. Existing Java 8 ASM integration, no new required mods. The server rules in F8 default to fixed slots. Optional FOLLOW_ITEM carries the mark and per-slot overrides for permitted, identifiable whole-stack moves within player inventory. Splits retain the original mark. External storage and ambiguous transfers do not acquire ownership.
+Compile tests/BlendCheck.java as a separate test mod with --release 8 against the Forge game API, NFI, Inventory Tweaks 1.63, Quark r1.6-179 and AutoRegLib 1.3-32. For the Nova suite follow the InboundCheck instructions above with tests/BlendNovaCheck.java replacing InboundCheck and include Mouse Tweaks 3.2.1. Run NativeCheck separately for legacy AE2S. Use isolated profiles and disposable worlds only. See tests/blend-results.txt for versions, scope and assertions. Third-party binaries are excluded.
+
+1.5.3 release: includes the December 20-21 maintenance changes above. The 207 isolated assertions were run against the identical 1.5.2 maintenance code before the version-only bump. Multiplayer pairing now uses 1.12.2-1.5.3; update both ends for synchronized protection.

@@ -549,6 +549,9 @@ public final class NeoFavoriteItemsConfigScreen extends NfiScreen {
         addServerToggle("prevent_drag", () -> serverRulesDraft.preventDrag, value -> serverRulesDraft.preventDrag = value);
         addServerToggle("prevent_swap", () -> serverRulesDraft.preventSwap, value -> serverRulesDraft.preventSwap = value);
         addServerToggle("allow_bypass", () -> serverRulesDraft.allowBypassWithKey, value -> serverRulesDraft.allowBypassWithKey = value);
+        choice("收藏状态移动方式", () -> MOVE_BEHAVIORS.indexOf(serverRulesDraft.moveBehavior),
+            i -> { serverRulesDraft.moveBehavior = MOVE_BEHAVIORS.get(i); editedServer = true; },
+            "跟随物品", "固定在槽位").active = ServerConfigAccess.canEdit();
         choice("数据保存",()->persist?0:1,i->{persist=i==0;editedServer=true;},"双端持久化","仅客户端保存").active=ServerConfigAccess.canEdit();
         choice("死亡保护",()->deathMode,i->{deathMode=i;editedServer=true;},"遵循游戏规则","保留锁定状态","保留锁定物品").active=ServerConfigAccess.canEdit();
         serverRuleControls.add(lockEmpty.widget());

@@ -1,0 +1,5 @@
+1.5.3 build verification
+JAR SHA-256 0737526372090A84AF4180CC9E3E3BB96788E292FAEF3BA56EEDFFABFCD127FE
+Independent rebuild: all 201 entries identical.
+Compared with 1.5.2 maintenance JAR 91970EAD: only Entry.class, Audit.class and mcmod.info differ, solely literal version strings.
+207 isolated regression assertions were run before the version-only release bump, see blend-results.txt.

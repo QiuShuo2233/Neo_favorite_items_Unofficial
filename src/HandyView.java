@@ -34,6 +34,10 @@ public final class HandyView implements IItemHandlerModifiable {
         ServerLocks f=ServerLocks.state(((EntityPlayerMP)p).field_71135_a);
         return f!=null&&f.guard()?f:null;
     }
+    HandyView(IItemHandler handler, int[] indices) {
+        base = handler;
+        map = indices;
+    }
     private HandyView(IItemHandler h,long mask,int start,int end,boolean dense,boolean inventory,EntityPlayer owner){
         base=h;
         Object activeBag=null;

@@ -16,7 +16,12 @@ final class Batch {
     }
     // Server support is connection-specific. A matching 1.5.2 version alone
     // cannot distinguish servers released before the Supergiant adapter.
-    static Object supergiantConnection;
+    static Object supergiantConnection,destinationConnection;
+    static boolean inbound(Container c){
+        Minecraft mc=Minecraft.func_71410_x();
+        return paired()&&(mc.func_71387_A()||destinationConnection!=null&&destinationConnection==mc.func_147114_u())
+            &&supergiant(c)&&Transfer.aeDestinations(c);
+    }
     static boolean supergiant(Container c){
         for(Class<?> k=c.getClass();k!=null;k=k.getSuperclass())
             if(k.getName().equals("ae2.container.AEBaseContainer"))return true;

@@ -129,7 +129,7 @@ public final class ServerLocks implements IMessage {
             if(type==ClickType.QUICK_MOVE&&HandyView.mergeEnabled(c))continue;
             if(target>=118){if(HandyView.socketHit(dst,stack,type))return true;continue;}
             if(type==ClickType.PICKUP_ALL&&!policy.block(Rules.local(),target,dst,type,button,stack,remote))continue;
-            if(type==ClickType.QUICK_MOVE&&Transfer.filtered(c,dst,policy))continue;
+            if(type==ClickType.QUICK_MOVE&&Transfer.filtered(c,dst,true))continue;
             if(type==ClickType.QUICK_MOVE&&policy.allow(target,Policy.Action.SHIFT)&&policy.accepts(target,dst.func_75211_c(),stack,Rules.local()))continue;
             if(Transfer.hits(c,src,target,dst,stack,type))return true;
         }

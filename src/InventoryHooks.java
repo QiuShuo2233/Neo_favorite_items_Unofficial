@@ -94,11 +94,15 @@ public final class InventoryHooks {
         }
         return !player.field_70170_p.field_72995_K||ClickGuard.collect(i,s,in);
     }
+    public static boolean validDestination(Slot slot,ItemStack in,boolean valid){
+        return valid&&!skip(slot,in);
+    }
     public static boolean skip(Slot slot,ItemStack in){
-        if(!(slot.field_75224_c instanceof InventoryPlayer))return false;
-        InventoryPlayer inv=(InventoryPlayer)slot.field_75224_c;
-        Policy p=policy(inv,slot.getSlotIndex());
-        return p!=null&&(!p.allow(slot.getSlotIndex(),SHIFT)||!accepts(inv,slot.getSlotIndex(),in,false));
+        InventoryPlayer inv=PlayerSlots.backing(slot);
+        if(inv==null)return false;
+        int i=PlayerSlots.resolve(slot,inv);
+        Policy p=policy(inv,i);
+        return p!=null&&(!p.allow(i,SHIFT)||!accepts(inv,i,in,false));
     }
     static boolean protectedSlot(EntityPlayer p,Container c,Slot s){
         if(p instanceof EntityPlayerMP){

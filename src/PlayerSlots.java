@@ -22,16 +22,38 @@ final class PlayerSlots {
                 Object own=Class.forName("baubles.api.BaublesApi").getMethod("getBaublesHandler",net.minecraft.entity.player.EntityPlayer.class).invoke(null,inv.field_70458_d);
                 if(h==own)return 96+i;
             }
-            for(int depth=0;depth<16&&h!=null&&i>=0&&i<h.getSlots();depth++){
-                if(h instanceof InvWrapper)return ((InvWrapper)h).getInv()==inv&&i<41?i:-1;
-                if(h instanceof RangedWrapper&&BASE!=null&&MIN!=null){
-                    i+=MIN.getInt(h);h=(IItemHandler)BASE.get(h);
-                }else if(h instanceof CombinedInvWrapper&&CHILDREN!=null){
-                    IItemHandler[] parts=(IItemHandler[])CHILDREN.get(h);
-                    h=null;for(IItemHandler part:parts){if(i<part.getSlots()){h=part;break;}i-=part.getSlots();}
-                }else break;
-            }
+            return unwrap(h,i,inv,null);
         }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
+        return -1;
+    }
+    // Resolve the actual backing inventory when the merge loop has only a Slot.
+    // The effective index is resolved separately, including ranged/combined offsets.
+    static InventoryPlayer backing(Slot s){
+        if(s.field_75224_c instanceof InventoryPlayer)return (InventoryPlayer)s.field_75224_c;
+        if(!(s instanceof SlotItemHandler))return null;
+        try{
+            IItemHandler h=((SlotItemHandler)s).getItemHandler();
+            if(h instanceof PlayerMainInvWrapper)return ((PlayerMainInvWrapper)h).getInventoryPlayer();
+            if(!(h instanceof RangedWrapper||h instanceof InvWrapper||h instanceof CombinedInvWrapper))return null;
+            InventoryPlayer[] out=new InventoryPlayer[1];
+            unwrap(h,s.getSlotIndex(),null,out);
+            return out[0];
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){return null;}
+    }
+    private static int unwrap(IItemHandler h,int i,InventoryPlayer inv,InventoryPlayer[] out)throws IllegalAccessException{
+        for(int depth=0;depth<16&&h!=null&&i>=0&&i<h.getSlots();depth++){
+            if(h instanceof InvWrapper){
+                Object base=((InvWrapper)h).getInv();
+                if(out!=null&&base instanceof InventoryPlayer&&i<41)out[0]=(InventoryPlayer)base;
+                return base==inv&&i<41?i:-1;
+            }
+            if(h instanceof RangedWrapper&&BASE!=null&&MIN!=null){
+                i+=MIN.getInt(h);h=(IItemHandler)BASE.get(h);
+            }else if(h instanceof CombinedInvWrapper&&CHILDREN!=null){
+                IItemHandler[] parts=(IItemHandler[])CHILDREN.get(h);
+                h=null;for(IItemHandler part:parts){if(i<part.getSlots()){h=part;break;}i-=part.getSlots();}
+            }else break;
+        }
         return -1;
     }
     static long bit(int i){return i>=0&&i<41?1L<<i:i>=96&&i<118?1L<<(i-55):0;}

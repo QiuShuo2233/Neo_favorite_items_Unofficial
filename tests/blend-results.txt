@@ -1,0 +1,222 @@
+NFI 1.12.2 Forge 1.5.2 maintenance, 2026-12-21
+Reference: beipuo/NeoFavoriteItems-Nova 1.12.2-clr d4ebd19. Adapted the operation scope, per-handler protections, sorting projection and move tracking to existing NFI policy/ASM on Java 8.
+Forge 14.23.5.2860 + Quark r1.6-179 + AutoRegLib 1.3-32 + Inventory Tweaks 1.63. Client controller clicks and integrated server sync, actual sorter entry points and manager calls. Quark dropoff and offhand checks exercised policy helpers.
+Cleanroom 0.6.13-alpha + AE2S 1.1.3 + BogoSorter 1.6.4 + ModularUI 3.3.0 + Mouse Tweaks 3.2.1. MMCE 2.3.3 transfer methods with a test handler replacing the tile constructor, active ME crafting terminal, simulated inputs and Mouse Tweaks input counter, wrappers, nested operation cleanup and paired swaps.
+Legacy Cleanroom 0.5.7-alpha + AE2S 1.2.5 with NativeCheck. Isolated worlds only. Full pack and remote multiplayer untested.
+JAR SHA-256 91970EADE48DCB195F32DB815F46D2E98B5A95CF38152B82560A67338EBD228F
+
+Forge
+CHECK OK default fixed
+CHECK OK DirectContainerManager layout
+CHECK OK DirectContainerManager source frozen
+CHECK OK DirectContainerManager target frozen
+CHECK OK DirectContainerManager skips empty lock
+CHECK OK MirroredContainerManager layout
+CHECK OK MirroredContainerManager source frozen
+CHECK OK MirroredContainerManager target frozen
+CHECK OK MirroredContainerManager skips empty lock
+CHECK OK Forge direct protected
+CHECK OK Forge simulate and extract
+CHECK OK reads visible
+CHECK OK Quark row protects locked target
+CHECK OK Quark free pair moves
+CHECK OK Quark sort merges only free slots
+CHECK OK Quark dropoff stack identity
+CHECK OK Quark offhand permission
+CHECK OK fixed swap client
+CHECK OK fixed swap server
+CHECK OK fixed swap slot override
+CHECK OK follow number key client
+CHECK OK follow number key server
+CHECK OK follow number key slot override
+CHECK OK source released
+CHECK OK split stays client
+CHECK OK split stays server
+CHECK OK split stays slot override
+CHECK OK split target remains free
+CHECK OK whole stack carried
+CHECK OK cursor move client
+CHECK OK cursor move server
+CHECK OK cursor move slot override
+CHECK OK cursor source released
+CHECK OK denied shift unchanged client
+CHECK OK denied shift unchanged server
+CHECK OK denied shift unchanged slot override
+CHECK OK rapid pickup and placement client
+CHECK OK rapid pickup and placement server
+CHECK OK rapid pickup and placement slot override
+CHECK OK Quark permitted swap follows client
+CHECK OK Quark permitted swap follows server
+CHECK OK Quark permitted swap follows slot override
+CHECK OK Quark return client
+CHECK OK Quark return server
+CHECK OK Quark return slot override
+CHECK OK player shift follows client
+CHECK OK player shift follows server
+CHECK OK player shift follows slot override
+CHECK OK Inventory Tweaks actual sort frozen slots
+CHECK OK Inventory Tweaks sorted locks and total 28
+CHECK DONE failures=0
+
+Nova
+CHECK OK server received locks
+CHECK OK AE locked item visible
+CHECK OK AE denies automated extraction simulate=true
+CHECK OK AE mismatched insert simulate=true
+CHECK OK AE denies automated extraction simulate=false
+CHECK OK AE mismatched insert simulate=false
+CHECK OK AE direct removal denied
+CHECK OK AE automatic stack deny simulate=true
+CHECK OK AE automatic stack deny simulate=false
+CHECK OK AE simulation has no side effect
+CHECK OK AE explicit stack allow
+CHECK OK AE explicit extract allow
+CHECK OK AE free stack works
+CHECK OK scoped quick move
+CHECK OK Shift distinct from ground pickup
+CHECK OK context cleared on exception
+CHECK OK automatic input restored
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 locked partial target protected
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 locked empty target protected
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 lock=32 remainder=0
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=33 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=33 lock=32 remainder=0
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=4 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=4 lock=32 remainder=29
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=0 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=0 lock=32 remainder=33
+CHECK OK server OtherMenu mode=1 button=0 room=33 quick move allowed
+CHECK OK server OtherMenu mode=1 button=0 room=33 lock=32 remainder=0
+CHECK OK server OtherMenu mode=2 button=1 room=33 quick move allowed
+CHECK OK server OtherMenu mode=2 button=1 room=33 lock=32 remainder=0
+CHECK OK server UnsafeMenu mode=3 button=0 room=33 unsupported route protected
+CHECK OK server vanilla sort preserves slots and total 42
+CHECK OK server vanilla unlocked stacks actually sorted
+CHECK OK server wrapped sort preserves slots and total 42
+CHECK OK server wrapped unlocked stacks actually sorted
+CHECK OK Bogo hotbar swap protected
+CHECK OK new request advertises destination support
+CHECK OK legacy request source only 0
+CHECK OK legacy request source only 1
+CHECK OK server capability 0
+CHECK OK server capability 1
+CHECK OK server capability 3
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 locked partial target protected
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 locked empty target protected
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 lock=32 remainder=0
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=33 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=33 lock=32 remainder=0
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=4 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=4 lock=32 remainder=29
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=0 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=0 lock=32 remainder=33
+CHECK OK client OtherMenu mode=1 button=0 room=33 quick move allowed
+CHECK OK client OtherMenu mode=1 button=0 room=33 lock=32 remainder=0
+CHECK OK client OtherMenu mode=2 button=1 room=33 quick move allowed
+CHECK OK client OtherMenu mode=2 button=1 room=33 lock=32 remainder=0
+CHECK OK client UnsafeMenu mode=3 button=0 room=33 unsupported route protected
+CHECK OK client vanilla sort preserves slots and total 42
+CHECK OK client vanilla unlocked stacks actually sorted
+CHECK OK client wrapped sort preserves slots and total 42
+CHECK OK client wrapped unlocked stacks actually sorted
+CHECK OK Mouse Tweaks ordinary input
+CHECK OK Mouse Tweaks ignores marking gesture
+CHECK OK Mouse Tweaks resumes on release
+CHECK OK chest space+left press forward
+CHECK OK Bogo native shortcut sent
+CHECK OK chest forward moved 30
+CHECK OK chest source unlocked slots moved
+CHECK OK chest space+left press reverse
+CHECK OK Bogo native shortcut sent
+CHECK OK chest reverse remains 0
+CHECK OK open AE2S cell
+CHECK OK AE native press and release consumed 15
+CHECK OK AE stored 17/13 expected 17/13
+CHECK OK AE locks unchanged
+CHECK OK AE native press and release consumed 9
+CHECK OK AE stored 34/26 expected 34/26
+CHECK OK AE locks unchanged
+CHECK OK AE native press and release consumed 0
+CHECK OK AE stored 34/29 expected 34/29
+CHECK OK AE locks unchanged
+CHECK OK AE client synchronized
+CHECK OK real ME crafting terminal built
+CHECK OK ME network active
+CHECK OK real crafting terminal GUI
+CHECK OK AE native press and release consumed 15
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 17/13 expected 17/13
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK AE native press and release consumed 9
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 34/26 expected 34/26
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK AE native press and release consumed 21
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 51/44 expected 51/44
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 1 passed to native handler
+CHECK OK ME remaining 51 free 0 expected 51/0
+CHECK OK ME protected partial stacks unchanged
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 0 passed to native handler
+CHECK OK ME remaining 47 free 64 expected 47/64
+CHECK OK ME protected partial stacks unchanged
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 1 passed to native handler
+CHECK OK ME remaining 0 free 111 expected 0/111
+CHECK OK ME protected partial stacks unchanged
+CHECK OK space right forward consumed true
+CHECK OK space right forward consumed false
+CHECK OK ME creative energy cells stored=96 unlocked=0 locked=33
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 0 passed to native handler
+CHECK OK ME creative energy cells stored=0 unlocked=96 locked=33
+CHECK OK ME grid client still locked 33
+CHECK OK Bogo allowed swap follows on server
+CHECK OK Bogo follow synchronized
+CHECK DONE failures=0
+
+Legacy
+CHECK OK lock synced
+CHECK OK open AE2S cell
+CHECK OK query size compatible
+CHECK OK capability requested
+CHECK OK legacy request
+CHECK OK server adapter installed
+CHECK OK reply size modern=false
+CHECK OK permissions and response modern=false
+CHECK OK reply size modern=true
+CHECK OK permissions and response modern=true
+CHECK OK hit 15
+CHECK OK space left 15 consumed down=true
+CHECK OK space left 15 consumed down=false
+CHECK OK pass AE action 15
+CHECK OK native GUI cursor empty 15
+CHECK OK storage 17/13 expected 17/13
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 9
+CHECK OK space left 9 consumed down=true
+CHECK OK space left 9 consumed down=false
+CHECK OK pass AE action 9
+CHECK OK native GUI cursor empty 9
+CHECK OK storage 34/26 expected 34/26
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK hit 0
+CHECK OK space left 0 consumed down=true
+CHECK OK space left 0 consumed down=false
+CHECK OK pass AE action 0
+CHECK OK native GUI cursor empty 0
+CHECK OK storage 34/29 expected 34/29
+CHECK OK locked stacks and host preserved
+CHECK OK unlocked sources and other group
+CHECK OK client inventory synced
+CHECK DONE

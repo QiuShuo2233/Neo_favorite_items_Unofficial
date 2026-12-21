@@ -36,17 +36,18 @@ public final class UseGuard {
     public static boolean fluid(Object o){return bound(o,FLUID);}
     public static boolean data(Object o){return bound(o,DATA);}
     public static boolean wear(Object o){return bound(o,DURABILITY);}
-    public static boolean extract(Object wrapper,int i){
-        Object v=((net.minecraftforge.items.wrapper.InvWrapper)wrapper).getInv();
-        if(!(v instanceof InventoryPlayer))return false;
-        Policy p=InventoryHooks.policy((InventoryPlayer)v,i);
-        return p!=null&&p.tier>0&&!p.allow(i,EXTRACT);
+    public static boolean extract(Object wrapper, int index) {
+        InventoryPlayer inv = InventoryOperation.owner(wrapper);
+        Policy policy = InventoryHooks.policy(inv, index);
+        return policy != null && InventoryOperation.blockExtract(inv, index, policy);
     }
-    public static boolean insert(Object wrapper,int i,ItemStack s){
-        Object v=((net.minecraftforge.items.wrapper.InvWrapper)wrapper).getInv();
-        if(!(v instanceof InventoryPlayer))return false;
-        InventoryPlayer inv=(InventoryPlayer)v;
-        return rejectExplicit(inv,i,s);
+    public static boolean insert(Object wrapper, int index, ItemStack stack) {
+        InventoryPlayer inv = InventoryOperation.owner(wrapper);
+        Policy policy = InventoryHooks.policy(inv, index);
+        return policy != null && InventoryOperation.blockInsert(inv, index, stack, policy);
+    }
+    public static boolean write(Object wrapper, int index, ItemStack stack) {
+        return InventoryOperation.blockWrite(InventoryOperation.owner(wrapper), index, stack);
     }
     // -1 asks vanilla to search for a slot. A fixed target must never be silently redirected.
     public static boolean rejectExplicit(InventoryPlayer inv,int i,ItemStack s){

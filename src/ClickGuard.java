@@ -13,6 +13,9 @@ public final class ClickGuard {
         Minecraft m=Minecraft.func_71410_x();
         return active!=null&&m!=null&&m.field_71439_g==inv.field_70458_d&&active.favorites.locked(i)&&!Nfi.bypassHeld()?Policy.client:null;
     }
+    public static boolean capturingMouse() {
+        return active != null && active.capturingMouse();
+    }
     private static boolean warned;
     private static boolean ready(Minecraft m){
         return active!=null && m.func_152345_ab() && m.field_71439_g!=null &&
@@ -107,7 +110,9 @@ public final class ClickGuard {
         Minecraft mc=Minecraft.func_71410_x();
         
         if(type==ClickType.PICKUP_ALL&&Batch.paired()&&Transfer.collectable(c))return false;
-        if(space&&Batch.playerSlot(c,s)&&type==ClickType.PICKUP&&button==0&&Batch.nativeRegion(c)
+        if(space&&(type==ClickType.PICKUP||type==ClickType.QUICK_MOVE)&&(button==0||button==1)&&src<0&&Batch.inbound(c)
+            &&mc.field_71462_r instanceof GuiContainer&&Batch.enabled((GuiContainer)mc.field_71462_r))return false;
+        if(space&&Batch.playerSlot(c,s)&&type==ClickType.PICKUP&&(button==0||button==1&&Batch.supergiant(c))&&Batch.nativeRegion(c)
             &&mc.field_71462_r instanceof GuiContainer&&Batch.enabled((GuiContainer)mc.field_71462_r))return false;
         if(src>=118&&f.locked(src))return true;
         if(f.locked(src)&&Policy.client.block(Nfi.rules(),src,s,type,button,mc.field_71439_g.field_71071_by.func_70445_o(),!mc.func_71387_A()&&Entry.remote))return true;
@@ -125,7 +130,7 @@ public final class ClickGuard {
             if(type==ClickType.QUICK_MOVE&&Batch.paired()&&HandyView.mergeEnabled(c))continue;
             if(target>=118){if(HandyView.socketHit(dst,stack,type))return true;continue;}
             if(type==ClickType.PICKUP_ALL&&!Policy.client.block(Nfi.rules(),target,dst,type,button,stack,Nfi.online()))continue;
-            if(type==ClickType.QUICK_MOVE&&(!mc.func_71387_A()&&!Entry.remote?false:Transfer.filtered(c,dst,Policy.client)))continue;
+            if(type==ClickType.QUICK_MOVE&&Batch.paired()&&Transfer.filtered(c,dst,Batch.inbound(c)))continue;
             if(type==ClickType.QUICK_MOVE&&Policy.client.allow(target,Policy.Action.SHIFT)&&Policy.client.accepts(target,dst.func_75211_c(),stack,Nfi.rules()))continue;
             if(Transfer.hits(c,src,target,dst,stack,type))return true;
         }
