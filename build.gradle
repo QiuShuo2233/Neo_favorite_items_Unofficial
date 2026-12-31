@@ -5,7 +5,7 @@ import java.nio.file.StandardCopyOption
 plugins { id 'java' }
 
 group = 'mycraft.yuyears'
-version = '1.12.2-2.0.0-dev'
+version = '1.12.2-2.0.0'
 base.archivesName = 'neo_favorite_items-1.12.2-forge'
 if (JavaVersion.current() != JavaVersion.VERSION_1_8) {
     throw new GradleException('Use JDK 8 for this legacy Forge build. See BUILD.md.')
@@ -114,7 +114,7 @@ jar { enabled = false }
 def runtimeJar = tasks.register('reobfJar', Jar) {
     group = 'build'
     dependsOn 'runtimeClasses', test
-    archiveFileName = "neo_favorite_items-1.12.2-forge-2.0.0-dev.jar"
+    archiveFileName = "neo_favorite_items-1.12.2-forge-2.0.0.jar"
     from runtimeDir
     from sourceSets.main.output.resourcesDir
     manifest { from 'manifest.mf' }

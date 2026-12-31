@@ -1,4 +1,4 @@
-# Neo Favorite Items 1.12.2 · 2.0.0-dev
+# Neo Favorite Items 1.12.2 · 2.0.0
 
 使用 JDK 8，设置 JAVA_HOME 并将其 bin 目录加入 PATH。从工程根目录运行下列命令。
 

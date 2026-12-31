@@ -10,7 +10,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod(guiFactory="mycraft.yuyears.neofavoriteitems.legacy.Factory",modid=Entry.ID,name="Neo Favorite Items",version=Entry.VERSION,acceptedMinecraftVersions="[1.12.2]",acceptableRemoteVersions="*")
 public final class Entry {
-    static final String ID="neo_favorite_items", VERSION="1.12.2-2.0.0-dev";
+    static final String ID="neo_favorite_items", VERSION="1.12.2-2.0.0";
     static volatile boolean remote;
     static SimpleNetworkWrapper network;
     @NetworkCheckHandler public boolean peer(Map<String,String> mods,Side side){
@@ -39,6 +39,6 @@ public final class Entry {
         network.registerMessage(Rules.Client.class,Rules.class,1,Side.CLIENT);
         network.registerMessage(CreativePick.Receive.class,CreativePick.class,2,Side.SERVER);
         if(event.getSide()==Side.CLIENT)new Nfi().init(event);
-        System.out.println("[NFI] 2.0.0-dev ready on "+event.getSide());
+        System.out.println("[NFI] 2.0.0 ready on "+event.getSide());
     }
 }

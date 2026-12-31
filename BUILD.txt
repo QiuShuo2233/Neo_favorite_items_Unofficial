@@ -1,5 +1,5 @@
 Historical build notes. For this source tree use BUILD.md.
-Neo Favorite Items · unofficial legacy port 2.0.0-dev for Forge 1.12.2
+Neo Favorite Items · unofficial legacy port 2.0.0 for Forge 1.12.2
 2026-12-19. GPL-3.0. License in resources/LICENSE.
 Original project by Yuyears at https://github.com/Yuyears/NeoFavoriteItems, version 0.0.2.
 Configuration, UI, TOML, art and overlay pipeline adapted from beipuo NeoFavoriteItems-Nova 1.12.2-clr d4ebd19 and Yuyears main c85f765.
@@ -60,7 +60,7 @@ Compile tests/BlendCheck.java as a separate test mod with --release 8 against th
 1.5.3 release: includes the December 20-21 maintenance changes above. The 207 isolated assertions were run against the identical 1.5.2 maintenance code before the version-only bump. Multiplayer pairing now uses 1.12.2-1.5.3; update both ends for synchronized protection.
 
 
-2.0.0-dev interaction rules and second-round ASM changes. See docs/refactor/BASELINE.md, TEST_MATRIX.md,
+2.0.0 interaction rules and second-round ASM changes. See docs/refactor/BASELINE.md, TEST_MATRIX.md,
 and HOOKS.md. changes.diff covers the first round from 1.5.3 and round2.diff covers the second.
 The development JAR uses the existing v2 protocol and save layout. For paired testing
 use the same development version on both ends. Do not install two NFI JARs together.

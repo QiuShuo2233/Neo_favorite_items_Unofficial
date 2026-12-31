@@ -8,8 +8,8 @@ Neo Favorite Items 可以为玩家的背包槽位添加收藏标记。将珍贵�
 
 > **English overview:** An unofficial Minecraft 1.12.2 Forge port of Neo Favorite Items, with configurable inventory slot locks, in-game settings, client/server synchronization and compatibility for common legacy modpack inventory operations.
 
-## Forge 1.12.2 · 2.0.0-dev
+## Forge 1.12.2 · 2.0.0
 
-[预发布下载与更新说明](https://github.com/QiuShuo2233/Neo_favorite_items_Unofficial/releases/tag/v1.12.2-2.0.0-dev) · [构建指南](BUILD.md) · [扩展饰品栏接入](docs/refactor/ACCESSORY_SLOTS.md)
+[正式版下载与更新说明](https://github.com/QiuShuo2233/Neo_favorite_items_Unofficial/releases/tag/v1.12.2-2.0.0) · [构建指南](BUILD.md) · [扩展饰品栏接入](docs/refactor/ACCESSORY_SLOTS.md)
 
 安装时只将运行 JAR 放入 mods。建议双端同版，升级前备份配置和存档。
