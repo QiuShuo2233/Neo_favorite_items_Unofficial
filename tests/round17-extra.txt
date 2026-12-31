@@ -1,0 +1,141 @@
+JAR SHA-256 50ecc38df18e8e45b8f50624d61ac2f1537050c5267dc847c000c27e69771285
+
+Upgrade 153 from 0737526372090a84af4180cc9e3e3bb96788e292faef3ba56eedffabfcd127fe
+seed UP17 true lock=true count=17 mode=1 key=67
+read UP17 true lock=true count=17 mode=1 key=67
+
+Upgrade 13 from bf65dbefc68ce7c25cecb9b7265d54d76012365cf871266988c57eb38f837a7f
+seed UP17 true lock=true count=17 mode=1 key=67
+read UP17 true lock=true count=17 mode=1 key=67
+
+latency remote
+OPTION PASS remote mode
+OPTION PASS remote remote swap 3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS remote remote denied 3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS remote remote Q after swap 2xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS remote delay 150ms each way packets 22/17 min ns 150007500
+OPTION DONE remote failures=0
+
+latency only
+OPTION PASS only mode
+OPTION PASS only remote swap 3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS only remote denied 3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS only remote Q after swap 2xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS only delay 150ms each way packets 20/12 min ns 150006200
+OPTION DONE only failures=0
+
+grave solo
+OPTION PASS solo z offset 7 13 12
+OPTION PASS solo render size
+OPTION PASS solo break throw
+OPTION PASS solo break throw reset
+OPTION PASS solo Bauble mapping 0
+OPTION PASS solo Bauble mapping 1
+OPTION PASS solo Bauble mapping 2
+OPTION PASS solo Bauble mapping 3
+OPTION PASS solo Bauble mapping 4
+OPTION PASS solo Bauble mapping 5
+OPTION PASS solo Bauble mapping 6
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 0 actions=6
+OPTION PASS solo card 1 actual=1
+OPTION PASS solo card isolation 1
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 1 actions=6
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 0 actions=6
+OPTION PASS solo server page mask
+OPTION PASS solo selected empty
+OPTION PASS solo stale server mask excludes missing card
+OPTION PASS solo removed card releases page keeps socket
+OPTION PASS solo same page reinsert
+OPTION PASS solo handy off
+OPTION PASS solo handy on same menu
+OPTION PASS solo duplicate suspended
+OPTION PASS solo bag recovered
+OPTION PASS solo server five
+OPTION PASS solo server restored
+OPTION PASS solo iron chest 3
+OPTION PASS solo tombstone detected
+OPTION PASS solo grave contents 7
+OPTION PASS solo no duplicate after respawn
+OPTION DONE solo failures=0
+
+save solo
+OPTION PASS solo persist false
+OPTION PASS solo client edit
+OPTION PASS solo persist true
+OPTION PASS solo reenable live=3 disk=3
+OPTION PASS solo hold 750 enabled=true
+OPTION PASS solo SWAP DROP FOOD bypass
+OPTION PASS solo trace
+OPTION PASS solo clip color
+OPTION PASS solo shift
+OPTION PASS solo old bits
+OPTION PASS solo backup recovery
+OPTION PASS solo both invalid
+OPTION PASS solo blocked overwrite
+OPTION PASS solo external repair
+OPTION PASS solo save after repair
+OPTION PASS solo clear bag
+OPTION PASS solo bag socket reload
+OPTION PASS solo exhaustion memory
+OPTION PASS solo dimension -1
+OPTION PASS solo dimension server -1
+OPTION PASS solo dimension 0
+OPTION PASS solo dimension server 0
+OPTION PASS solo dimension 1
+OPTION PASS solo dimension server 1
+OPTION PASS solo dimension 0
+OPTION PASS solo dimension server 0
+OPTION PASS solo death 0 drops=5
+OPTION PASS solo respawn 0
+OPTION PASS solo death locks 0
+OPTION PASS solo respawn server 0
+OPTION PASS solo death 1 drops=5
+OPTION PASS solo respawn 1
+OPTION PASS solo death locks 1
+OPTION PASS solo respawn server 1
+OPTION PASS solo death 2 drops=1
+OPTION PASS solo respawn 2
+OPTION PASS solo death locks 2
+OPTION PASS solo respawn server 2
+OPTION PASS solo death 3 drops=0
+OPTION PASS solo respawn 3
+OPTION PASS solo death locks 3
+OPTION PASS solo respawn server 3
+OPTION PASS solo persist false
+OPTION PASS solo v14 scope
+OPTION PASS solo v14 backup
+OPTION PASS solo v14 upgraded
+OPTION PASS solo persist true
+OPTION PASS solo return to first world
+OPTION PASS solo offline mode transition
+OPTION DONE solo failures=0
+
+restart A1
+OPTION PASS A1 paired
+OPTION PASS A1 new profile
+OPTION PASS A1 isolated bits=8
+OPTION PASS A1 abrupt transport disconnect
+OPTION DONE A1 failures=0
+
+restart B1
+OPTION PASS B1 paired
+OPTION PASS B1 new profile
+OPTION PASS B1 isolated bits=64
+OPTION DONE B1 failures=0
+
+restart A2
+OPTION PASS A2 paired
+OPTION PASS A2 isolated bits=8
+OPTION DONE A2 failures=0
+
+restart B2
+OPTION PASS B2 paired
+OPTION PASS B2 isolated bits=64
+OPTION DONE B2 failures=0

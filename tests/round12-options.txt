@@ -1,0 +1,78 @@
+JAR SHA-256 e6bca0556c1d51c327fdb34983ba841ebfc5b28fc3f72b57110948beb5ff44d9
+Random DROP, 长按时间, SWAP, color_mode_label, 详细拦截日志, clip, 临时绕过策略, server.prevent_shift_click, 数据保存, FOOD
+
+solo
+PASS solo persist false
+PASS solo client edit
+PASS solo persist true
+PASS solo reenable live=3 disk=3
+PASS solo hold 750 enabled=true
+PASS solo SWAP DROP FOOD bypass
+PASS solo trace
+PASS solo clip color
+PASS solo shift
+PASS solo old bits
+PASS solo backup recovery
+PASS solo both invalid
+PASS solo blocked overwrite
+PASS solo external repair
+PASS solo save after repair
+PASS solo clear bag
+PASS solo bag socket reload
+PASS solo exhaustion memory
+PASS solo dimension -1
+PASS solo dimension server -1
+PASS solo dimension 0
+PASS solo dimension server 0
+PASS solo dimension 1
+PASS solo dimension server 1
+PASS solo dimension 0
+PASS solo dimension server 0
+PASS solo death 0 drops=5
+PASS solo respawn 0
+PASS solo death locks 0
+PASS solo respawn server 0
+PASS solo death 1 drops=5
+PASS solo respawn 1
+PASS solo death locks 1
+PASS solo respawn server 1
+PASS solo death 2 drops=1
+PASS solo respawn 2
+PASS solo death locks 2
+PASS solo respawn server 2
+PASS solo death 3 drops=0
+PASS solo respawn 3
+PASS solo death locks 3
+PASS solo respawn server 3
+PASS solo persist false
+PASS solo v14 scope
+PASS solo v14 backup
+PASS solo v14 upgraded
+PASS solo persist true
+PASS solo return to first world
+PASS solo offline mode transition
+DONE solo failures=0
+
+A1
+PASS A1 paired
+PASS A1 new profile
+PASS A1 isolated bits=8
+DONE A1 failures=0
+
+B1
+PASS B1 paired
+PASS B1 new profile
+PASS B1 isolated bits=64
+DONE B1 failures=0
+Restart cycle 1 both players joined, clean stop
+
+A2
+PASS A2 paired
+PASS A2 isolated bits=8
+DONE A2 failures=0
+
+B2
+PASS B2 paired
+PASS B2 isolated bits=64
+DONE B2 failures=0
+Restart cycle 2 both players joined, clean stop

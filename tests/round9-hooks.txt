@@ -1,0 +1,82 @@
+JAR SHA-256 b44c9e62ef7f0f6fd5be51c81629e45686d2d6cee57dff0812f654c750f155d7
+ASM BasicVerifier. WARN and ERROR after COVERAGE are expected fault injections.
+hook-fixtures.jar
+Quark-r1.6-179.jar
+InventoryTweaks-1.63.jar
+bogosorter-1.6.4.jar
+mousetweaks-1.12.2-3.2.1.jar
+AppliedEnergistics2-Supergiant-1.1.3.jar
+AppliedEnergistics2-Supergiant-1.2.5.jar
+enderutilities-1.12.2-0.7.15.jar
+ae2-uel-v0.56.7.jar
+forestry_1.12.2-5.8.2.427.jar
+bogosorter-1.6.2.jar
+FarmingForBlockheads_1.12.2-3.1.28.jar
+HadEnoughItems_1.12.2-4.38.1.jar
+[NFI] Click guard installed on net.minecraft.entity.item.EntityItem (1)
+[NFI] Click guard installed on net.minecraft.entity.player.InventoryPlayer (10)
+[NFI] Click guard installed on net.minecraft.inventory.Container (2)
+[NFI] Click guard installed on net.minecraft.inventory.Slot (4)
+[NFI] Click guard installed on net.minecraft.item.ItemStack (1)
+[NFI] Click guard installed on net.minecraft.client.multiplayer.PlayerControllerMP (2)
+[NFI] Click guard installed on net.minecraft.client.gui.inventory.GuiContainerCreative (1)
+[NFI] Click guard installed on net.minecraft.network.NetHandlerPlayServer (4)
+[NFI] Click guard installed on net.minecraftforge.items.wrapper.InvWrapper (3)
+[NFI] Click guard installed on vazkii.quark.base.handler.SortingHandler (1)
+[NFI] Click guard installed on vazkii.quark.base.handler.DropoffHandler$Dropoff (1)
+[NFI] Click guard installed on vazkii.quark.management.feature.FToSwitchItems (1)
+[NFI] Click guard installed on vazkii.quark.base.network.message.MessageChangeHotbar (1)
+[NFI] Click guard installed on invtweaks.InvTweaksHandlerSorting (1)
+[NFI] Click guard installed on invtweaks.container.DirectContainerManager (3)
+[NFI] Click guard installed on invtweaks.container.MirroredContainerManager (3)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.ShortcutHandler (3)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.HotbarSwap (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.network.NetworkHandler (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.network.CHotbarSwap (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.refill.RefillHandler (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.sort.SortHandler (1)
+[NFI] Click guard installed on yalter.mousetweaks.Main (1)
+[NFI] Click guard installed on ae2.container.me.items.ContainerCraftingTerm (1)
+[NFI] Click guard installed on ae2.integration.modules.hei.CraftingRecipeTransferHandler (2)
+[NFI] Click guard installed on ae2.core.network.serverbound.FillCraftingGridFromRecipePacket (3)
+[NFI] Click guard installed on ae2.integration.modules.hei.StandardRecipeTransferHandler (2)
+[NFI] Click guard installed on ae2.integration.modules.itemlists.transfer.RecipeTransferSources (1)
+[NFI] Click guard installed on ae2.util.inv.PlayerInternalInventory (1)
+[NFI] Click guard installed on ae2.api.inventories.InternalInventory (2)
+[NFI] Click guard installed on ae2.container.AEBaseContainer (2)
+[NFI] Click guard installed on ae2.client.gui.AEBaseGui (1)
+[NFI] Click guard installed on ae2.container.me.items.ContainerCraftingTerm (1)
+[NFI] Click guard installed on ae2.integration.modules.hei.CraftingRecipeTransferHandler (2)
+[NFI] Click guard installed on ae2.core.network.serverbound.FillCraftingGridFromRecipePacket (3)
+[NFI] Click guard installed on ae2.integration.modules.hei.StandardRecipeTransferHandler (2)
+[NFI] Click guard installed on ae2.integration.modules.itemlists.transfer.RecipeTransferSources (1)
+[NFI] Click guard installed on ae2.util.inv.PlayerInternalInventory (1)
+[NFI] Click guard installed on ae2.api.inventories.InternalInventory (2)
+[NFI] Click guard installed on ae2.container.AEBaseContainer (2)
+[NFI] Click guard installed on ae2.client.gui.AEBaseGui (1)
+[NFI] Click guard installed on fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities (1)
+[NFI] Click guard installed on fi.dy.masa.enderutilities.item.ItemHandyBag (1)
+[NFI] Click guard installed on fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities (1)
+[NFI] Click guard installed on appeng.container.AEBaseContainer (1)
+[NFI] Click guard installed on appeng.client.gui.AEBaseGui (1)
+[NFI] Click guard installed on forestry.storage.PickupHandlerStorage (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.ShortcutHandler (3)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.HotbarSwap (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.network.NetworkHandler (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.network.CHotbarSwap (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.refill.RefillHandler (1)
+[NFI] Click guard installed on com.cleanroommc.bogosorter.common.sort.SortHandler (1)
+[NFI] Click guard installed on net.blay09.mods.farmingforblockheads.container.ContainerMarket (1)
+[NFI] Click guard installed on mezz.jei.transfer.BasicRecipeTransferHandler (1)
+[NFI] Click guard installed on mezz.jei.transfer.PlayerRecipeTransferHandler (1)
+[NFI] Click guard installed on mezz.jei.transfer.BasicRecipeTransferHandlerServer (1)
+COVERAGE 42 targets, 57 class files
+[NFI] ERROR net.minecraft.entity.player.InventoryPlayer SIGNATURE_MISMATCH 9/10 method count
+[NFI] Click guard installed on net.minecraft.entity.player.InventoryPlayer (9)
+[NFI] ERROR net.minecraft.entity.player.InventoryPlayer SIGNATURE_MISMATCH 8/9 method count
+[NFI] ERROR net.minecraft.entity.player.InventoryPlayer SIGNATURE_MISMATCH 9/10 method count
+[NFI] Click guard installed on net.minecraft.entity.player.InventoryPlayer (10)
+[NFI] WARN invtweaks.container.DirectContainerManager SIGNATURE_MISMATCH 2/3 method count
+[NFI] Click guard installed on invtweaks.container.MirroredContainerManager (3)
+[NFI] ERROR net.minecraft.inventory.Container SIGNATURE_MISMATCH 1/2 method count
+PASS hook checks 69

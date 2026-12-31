@@ -1,0 +1,4 @@
+JAR SHA-256 31954945ccd0dcdc2708406eceaa4ce556af0280ac6cec52d99ad9f04e02d177
+Solo creative, personal SWAP enabled, server preventSwap unchanged
+BEFORE preventSwap=true
+BEFORE slot=继承-允许 allow=true

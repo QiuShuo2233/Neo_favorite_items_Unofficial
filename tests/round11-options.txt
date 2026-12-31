@@ -1,0 +1,244 @@
+JAR SHA-256 179c5bc11054a6cac23e6ede2f9dc5155b310bcedb3bef8f3d5217a17daa69c6
+Random logic.volume, server.prevent_drop, STACK, 长按时间, server.allow_bypass, MEMORY, server.auto_unlock_empty, DRAG, DURABILITY, CONVERT
+
+solo
+NFI hooks | applied=9 pending=0 absent=33 failed=0 coreDegraded=false
+PASS solo mode
+PASS solo initial client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+PASS solo swap client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo world Q denied client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo world CtrlQ denied client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo sapling placed
+PASS solo reopen client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo no forbidden item entities 0
+PASS solo GUI Q and CtrlQ denied client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo GUI Q allowed client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+PASS solo GUI CtrlQ denied client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+PASS solo GUI Q denied client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+PASS solo GUI CtrlQ allowed client=empty / 8xtile.stone@0 server=empty / 8xtile.stone@0
+PASS solo default swap denied client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+PASS solo second lock denies client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+PASS solo rapid seven swaps client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo world Q allowed after swap client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+PASS solo world CtrlQ allowed client=empty / 8xtile.stone@0 server=empty / 8xtile.stone@0
+PASS solo default LEFT
+PASS solo default RIGHT
+PASS solo default DOUBLE
+PASS solo default SHIFT
+PASS solo default DRAG
+PASS solo default SWAP
+PASS solo default OFF
+PASS solo default DROP
+PASS solo default THROW
+PASS solo preview LEFT
+PASS solo preview RIGHT
+PASS solo preview DOUBLE
+PASS solo preview SHIFT
+PASS solo preview DRAG
+PASS solo preview SWAP
+PASS solo preview OFF
+PASS solo preview DROP
+PASS solo preview THROW
+PASS solo independent split preview
+PASS solo draft not committed
+PASS solo split saved
+PASS solo reset preview
+PASS solo cancel scopes
+PASS solo reset both
+PASS solo server page global shortcut
+PASS solo volume 70
+PASS solo stack true
+PASS solo drag true
+PASS solo memory true
+PASS solo convert true
+PASS solo durability true
+PASS solo hold 750 enabled=true
+PASS solo wear guard false
+PASS solo stack false
+PASS solo drag false
+PASS solo memory false
+PASS solo convert false
+PASS solo durability false
+PASS solo wear guard true
+PASS solo keys Alt F8 Tab
+PASS solo inherit false
+PASS solo inherit true
+PASS solo explicit deny
+PASS solo explicit allow
+PASS solo off allowed
+PASS solo off denied
+PASS solo report false
+PASS solo report true
+PASS solo material mode
+PASS solo size 13.0/11.0
+PASS solo opacity mode
+PASS solo drop start true
+PASS solo auto unlock true
+PASS solo bypass key false
+PASS solo server drop false
+PASS solo empty lock false
+PASS solo empty fill true
+PASS solo server swap false
+PASS solo server shift false
+PASS solo move FOLLOW_ITEM
+PASS solo auto unlock false
+PASS solo bypass key true
+PASS solo server drop true
+PASS solo empty lock true
+PASS solo empty fill false
+PASS solo server swap true
+PASS solo server shift true
+PASS solo move STAY_AT_POSITION
+PASS solo before reconnect client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo reconnect client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo reconnect settings
+PASS solo survival Q client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo chest opened
+PASS solo chest Q client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+DONE solo failures=0
+
+remote
+NFI hooks | applied=9 pending=0 absent=33 failed=0 coreDegraded=false
+PASS remote mode
+PASS remote remote swap 3xtile.sapling@0 / 8xtile.stone@0
+PASS remote remote denied 3xtile.sapling@0 / 8xtile.stone@0
+PASS remote remote Q after swap 2xtile.sapling@0 / 8xtile.stone@0
+PASS remote default LEFT
+PASS remote default RIGHT
+PASS remote default DOUBLE
+PASS remote default SHIFT
+PASS remote default DRAG
+PASS remote default SWAP
+PASS remote default OFF
+PASS remote default DROP
+PASS remote default THROW
+PASS remote preview LEFT
+PASS remote preview RIGHT
+PASS remote preview DOUBLE
+PASS remote preview SHIFT
+PASS remote preview DRAG
+PASS remote preview SWAP
+PASS remote preview OFF
+PASS remote preview DROP
+PASS remote preview THROW
+PASS remote independent split preview
+PASS remote draft not committed
+PASS remote split saved
+PASS remote reset preview
+PASS remote cancel scopes
+PASS remote reset both
+PASS remote server page global shortcut
+PASS remote volume 70
+PASS remote stack true
+PASS remote drag true
+PASS remote memory true
+PASS remote convert true
+PASS remote durability true
+PASS remote hold 750 enabled=true
+PASS remote stack false
+PASS remote drag false
+PASS remote memory false
+PASS remote convert false
+PASS remote durability false
+PASS remote keys Alt F8 Tab
+PASS remote inherit false
+PASS remote inherit true
+PASS remote explicit deny
+PASS remote explicit allow
+PASS remote off allowed
+PASS remote off denied
+PASS remote report false
+PASS remote report true
+PASS remote material mode
+PASS remote size 13.0/11.0
+PASS remote opacity mode
+PASS remote drop start false
+PASS remote auto unlock true
+PASS remote bypass key false
+PASS remote server drop true
+PASS remote empty lock false
+PASS remote empty fill true
+PASS remote server swap true
+PASS remote server shift true
+PASS remote move FOLLOW_ITEM
+PASS remote auto unlock false
+PASS remote bypass key true
+PASS remote server drop false
+PASS remote empty lock true
+PASS remote empty fill false
+PASS remote server swap false
+PASS remote server shift false
+PASS remote move STAY_AT_POSITION
+DONE remote failures=0
+
+only
+NFI hooks | applied=9 pending=0 absent=33 failed=0 coreDegraded=false
+PASS only mode
+PASS only remote swap 3xtile.sapling@0 / 8xtile.stone@0
+PASS only remote denied 3xtile.sapling@0 / 8xtile.stone@0
+PASS only remote Q after swap 2xtile.sapling@0 / 8xtile.stone@0
+PASS only default LEFT
+PASS only default RIGHT
+PASS only default DOUBLE
+PASS only default SHIFT
+PASS only default DRAG
+PASS only default SWAP
+PASS only default OFF
+PASS only default DROP
+PASS only default THROW
+PASS only preview LEFT
+PASS only preview RIGHT
+PASS only preview DOUBLE
+PASS only preview SHIFT
+PASS only preview DRAG
+PASS only preview SWAP
+PASS only preview OFF
+PASS only preview DROP
+PASS only preview THROW
+PASS only independent split preview
+PASS only draft not committed
+PASS only split saved
+PASS only reset preview
+PASS only cancel scopes
+PASS only reset both
+PASS only volume 70
+PASS only stack true
+PASS only drag true
+PASS only memory true
+PASS only convert true
+PASS only durability true
+PASS only hold 750 enabled=true
+PASS only stack false
+PASS only drag false
+PASS only memory false
+PASS only convert false
+PASS only durability false
+PASS only keys Alt F8 Tab
+PASS only inherit false
+PASS only inherit true
+PASS only explicit deny
+PASS only explicit allow
+PASS only off allowed
+PASS only off denied
+PASS only report false
+PASS only report true
+PASS only material mode
+PASS only size 13.0/11.0
+PASS only opacity mode
+PASS only no remote settings
+DONE only failures=0
+Rapid container and same-tick actions
+
+solo
+NFI hooks | applied=9 pending=0 absent=33 failed=0 coreDegraded=false
+PASS solo mode
+PASS solo reload discards draft
+PASS solo global swap client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+PASS solo same tick apply Q client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+PASS solo same tick deny Q client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+PASS solo six container switches
+PASS solo rapid chest Q client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+DONE solo failures=0
+
+remote-server
+NFI hooks | applied=7 pending=2 absent=33 failed=0 coreDegraded=false

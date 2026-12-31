@@ -1,0 +1,103 @@
+JAR SHA-256 f3d2fd0245e704a6d60c811e579fef0889de0bdf72c2c985472723036bc3aaf9
+Random nfi14.bogo, material_mode_label, 异常自动报告, server.prevent_click, CONVERT, SORT, logic.sound_feedback, REFILL, DOUBLE, FOOD
+Forge solo
+OPTION PASS solo removed wear control -1
+OPTION PASS solo removed wear control 0
+OPTION PASS solo toggle CONVERT false
+OPTION PASS solo toggle SORT true
+OPTION PASS solo toggle REFILL true
+OPTION PASS solo toggle DOUBLE true
+OPTION PASS solo toggle FOOD false
+OPTION PASS solo report false
+OPTION PASS solo mirror reload true
+OPTION PASS solo sound reload false
+OPTION PASS solo server click false
+OPTION PASS solo toggle CONVERT true
+OPTION PASS solo toggle SORT false
+OPTION PASS solo toggle REFILL false
+OPTION PASS solo toggle DOUBLE false
+OPTION PASS solo toggle FOOD true
+OPTION PASS solo report true
+OPTION PASS solo mirror reload false
+OPTION PASS solo sound reload true
+OPTION PASS solo server click true
+OPTION PASS solo material mode
+OPTION PASS solo 40 open resize scroll close cycles 320x240
+OPTION DONE solo failures=0
+Cleanroom solo, simulated keyboard input
+BENCH legacy-mirror=false sync=false
+CHECK OK old sync preference retired
+CHECK OK migration releases recorded lock only
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+BENCH tab=true mirror=false own=true q=true clickBlocked=false
+CHECK OK Tab Q
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK restored ownership after save during Tab
+CHECK OK restored lock after release
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK hard lock still applies
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK vanilla damage 0
+BENCH wear slot=0 damage=1
+CHECK OK vanilla damage 36
+BENCH wear slot=36 damage=1
+BENCH idle-sync ns=54
+CHECK OK 100000 unchanged syncs
+BENCH idle-revisions=0
+BENCH player ns=190
+BENCH large ns=312
+BENCH creative ns=607
+CHECK OK unchanged preferences skip writes
+BENCH unchanged-writes=0
+CHECK OK real ME crafting terminal built
+CHECK OK AE menu
+BENCH AE ns=1215
+CHECK OK 100 toggles
+BENCH DONE
+
+Repeat five groups, 5000 menu scans per sample
+BENCH legacy-mirror=false sync=false
+CHECK OK old sync preference retired
+CHECK OK migration releases recorded lock only
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+BENCH tab=true mirror=false own=true q=true clickBlocked=false
+CHECK OK Tab Q
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK restored ownership after save during Tab
+CHECK OK restored lock after release
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK hard lock still applies
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK vanilla damage 0
+BENCH wear slot=0 damage=1
+CHECK OK vanilla damage 36
+BENCH wear slot=36 damage=1
+BENCH idle-sync ns=54
+CHECK OK 100000 unchanged syncs
+BENCH idle-revisions=0
+BENCH player ns=206
+BENCH player ns=206
+BENCH player ns=184
+BENCH player ns=181
+BENCH player ns=184
+BENCH large ns=323
+BENCH large ns=322
+BENCH large ns=325
+BENCH large ns=330
+BENCH large ns=328
+BENCH creative ns=617
+BENCH creative ns=613
+BENCH creative ns=606
+BENCH creative ns=610
+BENCH creative ns=613
+CHECK OK unchanged preferences writes
+BENCH unchanged-writes=0
+CHECK OK real ME crafting terminal built
+CHECK OK AE menu
+BENCH AE ns=620
+BENCH AE ns=601
+BENCH AE ns=613
+BENCH AE ns=607
+BENCH AE ns=614
+CHECK OK 100 toggles
+BENCH DONE

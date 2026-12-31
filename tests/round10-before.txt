@@ -1,0 +1,8 @@
+Round 9 B44C9E62EF7F0F6FD5BE51C81629E45686D2D6CEE57DFF0812F654C750F155D7
+Single player creative. preventDrop=false, personal DROP/THROW denied, slot 0 SWAP allowed.
+TEN initial local=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0 locked=true
+TEN slot=9 logical=9 class=net.minecraft.client.gui.inventory.GuiContainerCreative$CreativeSlot
+TEN swap local=3xtile.sapling@0 / 8xtile.stone@0 server=8xtile.stone@0 / 8xtile.stone@0 locked=true
+TEN worldQ local=7xtile.stone@0 / 8xtile.stone@0 server=7xtile.stone@0 / 8xtile.stone@0 locked=true
+TEN slot=36 logical=0 class=net.minecraft.client.gui.inventory.GuiContainerCreative$CreativeSlot
+TEN guiQ local=7xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0 locked=true

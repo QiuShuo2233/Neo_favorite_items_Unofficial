@@ -1,4 +1,5 @@
-Neo Favorite Items · unofficial legacy port 1.5.3 for Forge 1.12.2
+Historical build notes. For this source tree use BUILD.md.
+Neo Favorite Items · unofficial legacy port 2.0.0-dev for Forge 1.12.2
 2026-12-19. GPL-3.0. License in resources/LICENSE.
 Original project by Yuyears at https://github.com/Yuyears/NeoFavoriteItems, version 0.0.2.
 Configuration, UI, TOML, art and overlay pipeline adapted from beipuo NeoFavoriteItems-Nova 1.12.2-clr d4ebd19 and Yuyears main c85f765.
@@ -57,3 +58,44 @@ The separate tests/InboundCheck.java harness uses the same isolated libraries as
 Compile tests/BlendCheck.java as a separate test mod with --release 8 against the Forge game API, NFI, Inventory Tweaks 1.63, Quark r1.6-179 and AutoRegLib 1.3-32. For the Nova suite follow the InboundCheck instructions above with tests/BlendNovaCheck.java replacing InboundCheck and include Mouse Tweaks 3.2.1. Run NativeCheck separately for legacy AE2S. Use isolated profiles and disposable worlds only. See tests/blend-results.txt for versions, scope and assertions. Third-party binaries are excluded.
 
 1.5.3 release: includes the December 20-21 maintenance changes above. The 207 isolated assertions were run against the identical 1.5.2 maintenance code before the version-only bump. Multiplayer pairing now uses 1.12.2-1.5.3; update both ends for synchronized protection.
+
+
+2.0.0-dev interaction rules and second-round ASM changes. See docs/refactor/BASELINE.md, TEST_MATRIX.md,
+and HOOKS.md. changes.diff covers the first round from 1.5.3 and round2.diff covers the second.
+The development JAR uses the existing v2 protocol and save layout. For paired testing
+use the same development version on both ends. Do not install two NFI JARs together.
+
+Pure checks, from the source root with JDK 25 and a Java 8 runtime:
+javac --release 8 -encoding UTF-8 -d unit src/InteractionRules.java tests/InteractionRulesTest.java
+java -cp unit InteractionRulesTest
+
+Integration test tooling requires Python 3.10+ and JDK 25. Only in a disposable working
+directory, add --test-api to the build.py command above to retain the temporary SRG API.
+Copy rebuilt.jar to nfi.jar. Write local UTF-8 files cp8 (the 1.12.2 compile classpath)
+and cp (Cleanroom compile libraries including ASM 9 tree, fastutil). Use absolute paths.
+Prepare blendf2/mods, blendnova/mods and blendlegacy/mods with the separate mod sets
+in TEST_MATRIX.md. The helper replaces testonly.jar and nfi.jar in those directories.
+python tools/prepare_checks.py path/to/MMCE-2.3.3.jar
+To reuse already-built MMCE fixtures from blendnova/mods/testonly.jar, omit the argument.
+Launch each disposable profile with your local launcher and capture UTF-8 console output
+to blendf2/console, blendnova/console-new and blendlegacy/console respectively. Then run:
+python tools/check_game.py report.txt 60 159 35
+To repeat the baseline, use the original 1.5.3 source ZIP for the two Blend test files
+and the original release JAR as nfi.jar. Use counts 50 122 35. Never distribute api.jar,
+testonly.jar, game files or any player information.
+
+Second round offline ASM checks with JDK 25:
+Add --hook-fixtures to the build.py invocation. This keeps the vanilla and Forge test
+classes in hook-fixtures.jar with mapped method bodies. api.jar has no method bodies.
+Copy rebuilt.jar to nfi.jar. Supply ASM core, tree, analysis 9.9.1 and LaunchWrapper in
+the Java classpath. Pass the integration JARs listed in tests/hook-results.txt as
+separate arguments after the classpath, without hook-fixtures.jar, which is implicit.
+python tools/check_hooks.py "path/to/asm-libraries/*;path/to/launchwrapper.jar" <mod jars> --out hook-report.txt
+The last two intentional failure cases run in the test JVM on modified class copies.
+Never include hook-fixtures.jar, api.jar, test profiles or test mods in distribution files.
+
+For delivery, build independently in an empty working directory using build.py and the
+same JDK and dependency versions. Never package a retained classes directory. Run:
+python tools/verify_build.py path/to/candidate.jar path/to/clean/rebuilt.jar
+The comparison ignores archive timestamps but rejects duplicate entries, missing,
+extra or different contents, foreign classes and non-Java-8 class files.

@@ -1,0 +1,114 @@
+JAR SHA-256 bf65dbefc68ce7c25cecb9b7265d54d76012365cf871266988c57eb38f837a7f
+Random server.prevent_quick_move, z_index, THROW, server.allow_bypass, server.prevent_click, render_size, server.prevent_swap, BREAK, offset, server.prevent_drop
+
+remote
+PASS remote z offset 7 13 12
+PASS remote render size
+PASS remote break throw
+PASS remote break throw reset
+PASS remote card 0 actual=0
+PASS remote card isolation 0
+PASS remote bag menu 3
+PASS remote bag pickup and shift 0 actions=6
+PASS remote card 1 actual=1
+PASS remote card isolation 1
+PASS remote bag menu 3
+PASS remote bag pickup and shift 1 actions=6
+PASS remote card 0 actual=0
+PASS remote card isolation 0
+PASS remote bag menu 3
+PASS remote bag pickup and shift 0 actions=6
+PASS remote server page mask
+PASS remote selected empty
+PASS remote stale server mask excludes missing card
+PASS remote removed card releases page keeps socket
+PASS remote same page reinsert
+PASS remote handy off
+PASS remote handy on same menu
+PASS remote duplicate suspended
+PASS remote bag recovered
+PASS remote paired true
+PASS remote blocked Q after card switch
+PASS remote unlocked Q after card switch
+DONE remote failures=0
+
+only
+PASS only z offset 7 13 12
+PASS only render size
+PASS only break throw
+PASS only break throw reset
+PASS only card 0 actual=0
+PASS only card isolation 0
+PASS only bag menu 3
+PASS only bag pickup and shift 0 actions=6
+PASS only card 1 actual=1
+PASS only card isolation 1
+PASS only bag menu 3
+PASS only bag pickup and shift 1 actions=6
+PASS only card 0 actual=0
+PASS only card isolation 0
+PASS only bag menu 3
+PASS only bag pickup and shift 0 actions=6
+PASS only server page mask
+PASS only selected empty
+PASS only stale server mask excludes missing card
+PASS only removed card releases page keeps socket
+PASS only same page reinsert
+PASS only handy off
+PASS only handy on same menu
+PASS only duplicate suspended
+PASS only bag recovered
+PASS only paired false
+PASS only blocked Q after card switch
+PASS only unlocked Q after card switch
+DONE only failures=0
+Dank Storage
+
+solo
+PASS solo z offset 7 13 12
+PASS solo render size
+PASS solo break throw
+PASS solo break throw reset
+PASS solo card 0 actual=0
+PASS solo card isolation 0
+PASS solo bag menu 3
+PASS solo bag pickup and shift 0 actions=6
+PASS solo card 1 actual=1
+PASS solo card isolation 1
+PASS solo bag menu 3
+PASS solo bag pickup and shift 1 actions=6
+PASS solo card 0 actual=0
+PASS solo card isolation 0
+PASS solo bag menu 3
+PASS solo bag pickup and shift 0 actions=6
+PASS solo server page mask
+PASS solo selected empty
+PASS solo stale server mask excludes missing card
+PASS solo removed card releases page keeps socket
+PASS solo same page reinsert
+PASS solo handy off
+PASS solo handy on same menu
+PASS solo duplicate suspended
+PASS solo bag recovered
+PASS solo server five
+PASS solo server restored
+PASS solo iron chest 3
+PASS solo Dank locked 4xtile.stone@0
+PASS solo Dank free 3
+PASS solo tombstone detected
+PASS solo grave contents 7
+PASS solo no duplicate after respawn
+DONE solo failures=0
+
+Auto
+OK assembler accepts crafting pattern
+OK real crafting CPU
+OK real encoded pattern
+OK server lock
+OK two network inputs
+OK network plan
+OK job accepted null
+OK crafted output=1 remaining=0
+OK locked stack intact
+OK client lock intact
+DONE

@@ -1,0 +1,886 @@
+--- a/build.py
++++ b/build.py
+@@ -1,11 +1,12 @@
+ """Build using existing local libraries, without redistribution of the game or its mappings."""
+-import argparse,lzma,os,zipfile,subprocess,tempfile
++import shutil,argparse,lzma,os,zipfile,subprocess,tempfile
+ from pathlib import Path
+ ap=argparse.ArgumentParser()
+ ap.add_argument('client',help='Minecraft 1.12.2 vanilla client JAR')
+ ap.add_argument('forge',help='Forge 1.12.2 universal JAR, tested on 14.23.5.2860')
+ ap.add_argument('libs',help='Java classpath for 1.12.2 libraries, including LWJGL 2 and Log4j API')
+ ap.add_argument('asm',help='ASM and ASM Commons 9.x classpath for build only')
++ap.add_argument('--test-api',action='store_true',help='Retain a local api.jar for compiling disposable test mods only')
+ a=ap.parse_args()
+ def run(*args):
+     subprocess.run([str(arg) for arg in args],check=True)
+@@ -25,6 +26,8 @@
+     api=root/'api.jar'
+     run('javac','-proc:none','-cp',a.asm,'-d',root,'Srg.java')
+     run('java','-cp',str(root)+os.pathsep+a.asm,'Srg',tsrg,api,a.client,a.forge)
++    if a.test_api:
++        shutil.copyfile(api,'api.jar')
+     out=root/'classes'
+     out.mkdir()
+     run('javac','--release','8','-proc:none','-encoding','UTF-8','-cp',str(api)+os.pathsep+a.libs,'-d',out,*sorted(Path('src').glob('*.java')))
+--- a/resources/mcmod.info
++++ b/resources/mcmod.info
+@@ -3,7 +3,7 @@
+     "modid": "neo_favorite_items",
+     "name": "Neo Favorite Items",
+     "description": "Inventory favorites with optional server-side protection. Unofficial 1.12.2 port based on Neo Favorite Items by Yuyears.\nQiuShuo - Unofficial 1.12.2 port GitHub: https://github.com/QiuShuo2233/Neo_favorite_items_Unofficial\nbeipuo - Nova CLR GitHub: https://github.com/beipuo/NeoFavoriteItems-Nova",
+-    "version": "1.12.2-1.5.3",
++    "version": "1.12.2-2.0.0-dev",
+     "mcversion": "1.12.2",
+     "url": "https://github.com/Yuyears/NeoFavoriteItems",
+     "authorList": [
+--- /dev/null
++++ b/src/BogoClient.java
+@@ -0,0 +1,109 @@
++package mycraft.yuyears.neofavoriteitems.legacy;
++
++import java.lang.reflect.Constructor;
++import java.lang.reflect.Field;
++import java.util.function.Consumer;
++import mycraft.yuyears.neofavoriteitems.domain.InteractionRules;
++import net.minecraft.client.Minecraft;
++import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.inventory.*;
++import net.minecraftforge.fml.common.network.simpleimpl.*;
++
++/** Scoped slot masks inspired by beipuo/Nova d4ebd19. Bogo owns its persistent lock state. */
++public final class BogoClient {
++    private static final String BASE = "com.cleanroommc.bogosorter.common.";
++    private static final long INVENTORY = (1L << 36) - 1;
++    private BogoClient() {}
++
++    static boolean smart(Favorites favorites) {
++        return !Policy.client.strict() && favorites.bagBits == 0;
++    }
++
++    public static void send(SimpleNetworkWrapper channel, IMessage packet) {
++        Nfi n = ClickGuard.active;
++        if (n == null || Batch.paired() || Nfi.bypassHeld() || (n.favorites.bits | n.favorites.bagBits) == 0) {
++            channel.sendToServer(packet);
++            return;
++        }
++        EntityPlayer player = Minecraft.func_71410_x().field_71439_g;
++        if (player != null) dispatch(packet, player.field_71070_bA, n.favorites, channel::sendToServer);
++    }
++
++    private static Object field(Object packet, String name) throws ReflectiveOperationException {
++        Field field = packet.getClass().getDeclaredField(name);
++        field.setAccessible(true);
++        return field.get(packet);
++    }
++
++    static void dispatch(IMessage packet, Container menu, Favorites favorites, Consumer<IMessage> send) {
++        String type = packet.getClass().getSimpleName();
++        if (!type.equals("CSort") && !type.equals("CShortcut") && !type.equals("CHotbarSwap")) {
++            send.accept(packet);
++            return;
++        }
++        IMessage apply = null;
++        IMessage restore = null;
++        try {
++            if (type.equals("CHotbarSwap")) {
++                if (!smart(favorites) || InteractionRules.pairTouches(favorites.bits,
++                        (Integer)field(packet,"hotbarIndex"), (Integer)field(packet,"swapIndex"))) return;
++            } else {
++                boolean sort = type.equals("CSort");
++                int id = (Integer)field(packet, sort ? "hover" : "slotNumber");
++                if (menu == null || id < 0 || id >= menu.field_75151_b.size()) return;
++                Slot slot = menu.func_75139_a(id);
++                boolean chest = menu.getClass() == ContainerChest.class;
++                boolean external = chest && slot.field_75224_c == ((ContainerChest)menu).func_85151_d();
++                if (!(sort && external)) {
++                    if (!smart(favorites)) return;
++                    // Only native player groups and vanilla chest transfers have verified lock semantics.
++                    int index = ClickGuard.localIndex(slot);
++                    if (!external && (index < 0 || index >= 36 || slot.getSlotIndex() != index ||
++                            !(slot.field_75224_c instanceof net.minecraft.entity.player.InventoryPlayer))) return;
++                    if (!sort) {
++                        String op = ((Enum<?>)field(packet,"type")).name();
++                        if (!chest || (!op.equals("MOVE_ALL") && !op.equals("MOVE_ALL_SAME")) ||
++                                favorites.locked(index)) return;
++                    }
++                    long mask = favorites.bits & INVENTORY;
++                    if (sort) {
++                        for (int i = 0; i < 36; i++)
++                            if (Policy.client.allow(i, Policy.Action.SORT)) mask &= ~(1L << i);
++                    }
++                    if (mask != 0) {
++                        Object cap = Class.forName(BASE+"lock.SlotLock").getMethod("getClientCap").invoke(null);
++                        long old = (Long)Class.forName(BASE+"lock.LockSlotCapability")
++                            .getMethod("getLockedSlots").invoke(cap);
++                        if ((old | mask) != old) {
++                            Constructor<? extends IMessage> ctor = Class.forName(BASE+"network.UpdateSlotLock")
++                                .asSubclass(IMessage.class).getConstructor(long.class);
++                            apply = ctor.newInstance(old | mask);
++                            restore = ctor.newInstance(old);
++                        }
++                    }
++                }
++            }
++        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
++            Audit.log("BogoSorter 单端槽位解析失败 " + type, true, failure);
++            return;
++        }
++        if (apply == null) {
++            send.accept(packet);
++            return;
++        }
++        send.accept(apply);
++        try {
++            send.accept(packet);
++        } finally {
++            send.accept(restore);
++        }
++    }
++
++    public static void draw(int x, int y, int index) {
++        Nfi n = ClickGuard.active;
++        if (n == null || !n.options.hud || index < 9 || index >= 36 || !n.favorites.locked(index)) return;
++        try (Markers markers = new Markers()) {
++            markers.lock(x, y, n.options.style, Nfi.bypassHeld());
++        }
++    }
++}
+--- a/src/ClickGuard.java
++++ b/src/ClickGuard.java
+@@ -66,7 +66,9 @@
+         return active!=null&&!Nfi.bypassHeld()&&active.favorites.locked(localIndex(s));
+     }
+     static boolean bogoRegion(GuiContainer g,Slot s){
+-        if(active==null||s==null||!active.sorting.available()||!Batch.paired()
++        if(active==null||s==null||!active.sorting.available()
++            || (!Batch.paired() && (g.field_147002_h.getClass() != ContainerChest.class ||
++                !BogoClient.smart(active.favorites) || active.favorites.locked(localIndex(s))))
+             ||g instanceof net.minecraft.client.gui.inventory.GuiContainerCreative||Batch.enabled(g))return false;
+         try{
+             Class<?> api=Class.forName("com.cleanroommc.bogosorter.BogoSortAPI");
+@@ -114,26 +116,9 @@
+             &&mc.field_71462_r instanceof GuiContainer&&Batch.enabled((GuiContainer)mc.field_71462_r))return false;
+         if(space&&Batch.playerSlot(c,s)&&type==ClickType.PICKUP&&(button==0||button==1&&Batch.supergiant(c))&&Batch.nativeRegion(c)
+             &&mc.field_71462_r instanceof GuiContainer&&Batch.enabled((GuiContainer)mc.field_71462_r))return false;
+-        if(src>=118&&f.locked(src))return true;
+-        if(f.locked(src)&&Policy.client.block(Nfi.rules(),src,s,type,button,mc.field_71439_g.field_71071_by.func_70445_o(),!mc.func_71387_A()&&Entry.remote))return true;
+-        if(type==ClickType.SWAP&&button>=0&&button<9&&f.locked(button)&&Policy.client.block(Nfi.rules(),button,null,type,button,null,Entry.remote&&!mc.func_71387_A()))return true;
+-        if(space && !Batch.sending && type!=ClickType.QUICK_MOVE && region(n,c,s))return true;
+-        if(type!=ClickType.PICKUP_ALL && type!=ClickType.QUICK_MOVE)return false;
+-        ItemStack stack=type==ClickType.PICKUP_ALL?
+-            Minecraft.func_71410_x().field_71439_g.field_71071_by.func_70445_o():
+-            s==null?ItemStack.field_190927_a:s.func_75211_c();
+-        // An indivisible transfer can fill an empty lock or merge into a partial stack.
+-        // Only consider the opposite inventory for a shift transfer.
+-        for(Slot dst:c.field_75151_b){
+-            int target=n.ender.resolve(dst);
+-            if(!f.locked(target))continue;
+-            if(type==ClickType.QUICK_MOVE&&Batch.paired()&&HandyView.mergeEnabled(c))continue;
+-            if(target>=118){if(HandyView.socketHit(dst,stack,type))return true;continue;}
+-            if(type==ClickType.PICKUP_ALL&&!Policy.client.block(Nfi.rules(),target,dst,type,button,stack,Nfi.online()))continue;
+-            if(type==ClickType.QUICK_MOVE&&Batch.paired()&&Transfer.filtered(c,dst,Batch.inbound(c)))continue;
+-            if(type==ClickType.QUICK_MOVE&&Policy.client.allow(target,Policy.Action.SHIFT)&&Policy.client.accepts(target,dst.func_75211_c(),stack,Nfi.rules()))continue;
+-            if(Transfer.hits(c,src,target,dst,stack,type))return true;
+-        }
+-        return false;
++        if (space && !Batch.sending && type == ClickType.PICKUP && region(n,c,s)) return true;
++        return ContainerGuard.blocks(mc.field_71439_g, c, s, button, type, Policy.client,
++            Nfi.rules(), Nfi.online(), Batch.paired(), type == ClickType.QUICK_MOVE && Batch.inbound(c),
++            n.ender::resolve, f::locked);
+     }
+ }
+--- a/src/ClickTransformer.java
++++ b/src/ClickTransformer.java
+@@ -50,6 +50,10 @@
+         return false;
+     }
+     private static boolean inventory(MethodNode m){
++        if (match(m, "func_184430_d", "pickItem", "(I)V"))
++            return add(m, SORTER, "blockPick", "(" + INV + "I)Z", 0, false);
++        if (match(m, "func_184434_a", "setPickedItemStack", "(" + STACK + ")V"))
++            return add(m, SORTER, "blockCreativePick", "(" + INV + STACK + ")Z", 0, false);
+         if(match(m,"func_191973_d","addResource","(I"+STACK+")I")){
+             // This method returns the uninserted count, not a success flag.
+             InsnList code=new InsnList();LabelNode pass=new LabelNode();
+@@ -409,6 +413,40 @@
+         m.instructions.insert(code);
+         m.maxStack = Math.max(m.maxStack, 5);
+         return true;
++    }
++
++    // Capture the exact slot at getStackInSlot, including empty locks. Reuse native screen coordinates.
++    private static boolean extraHud(MethodNode m) {
++        if (!m.name.equals("render") || (m.access & ACC_STATIC) == 0) return false;
++        for (AbstractInsnNode node : m.instructions.toArray()) {
++            if (!(node instanceof MethodInsnNode) || !(node.getPrevious() instanceof MethodInsnNode)) continue;
++            MethodInsnNode draw = (MethodInsnNode)node;
++            MethodInsnNode read = (MethodInsnNode)node.getPrevious();
++            if (!draw.name.equals("renderHotbarItem") || !draw.desc.equals("(IIF" + PLAYER + STACK + ")V") ||
++                    !read.owner.equals("net/minecraft/entity/player/InventoryPlayer") ||
++                    !(read.name.equals("func_70301_a") || read.name.equals("getStackInSlot")) ||
++                    !read.desc.equals("(I)" + STACK)) continue;
++            int base = m.maxLocals;
++            m.maxLocals += 6;
++            InsnList save = new InsnList();
++            save.add(new InsnNode(DUP));
++            save.add(new VarInsnNode(ISTORE, base + 5));
++            m.instructions.insertBefore(read, save);
++            InsnList args = new InsnList();
++            Type[] types = Type.getArgumentTypes(draw.desc);
++            for (int i = 4; i >= 0; i--) args.add(new VarInsnNode(types[i].getOpcode(ISTORE), base+i));
++            for (int i = 0; i < 5; i++) args.add(new VarInsnNode(types[i].getOpcode(ILOAD), base+i));
++            m.instructions.insertBefore(draw, args);
++            InsnList after = new InsnList();
++            after.add(new VarInsnNode(ILOAD, base));
++            after.add(new VarInsnNode(ILOAD, base+1));
++            after.add(new VarInsnNode(ILOAD, base+5));
++            after.add(new MethodInsnNode(INVOKESTATIC, PKG+"BogoClient", "draw", "(III)V", false));
++            m.instructions.insert(draw, after);
++            m.maxStack++;
++            return true;
++        }
++        return false;
+     }
+ 
+     private static boolean apply(MethodNode m,String target){
+@@ -463,8 +501,20 @@
+         case "net.minecraft.inventory.Container":return merge(m)||collect(m);
+         case "fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities":return euMerge(m);
+         case "com.cleanroommc.bogosorter.ShortcutHandler":return shortcut(m);
++        case "com.cleanroommc.bogosorter.common.HotbarSwap": return extraHud(m);
+         case "com.cleanroommc.bogosorter.common.network.NetworkHandler":
+-            return m.name.equals("sendToServer")&&m.desc.equals("(Lcom/cleanroommc/bogosorter/common/network/IPacket;)V")&&add(m,CLIENT,"bogoPacket","(Ljava/lang/Object;)Z",0,false);
++            if (!m.name.equals("sendToServer") || !m.desc.equals("(Lcom/cleanroommc/bogosorter/common/network/IPacket;)V")) return false;
++            for (AbstractInsnNode node : m.instructions.toArray()) {
++                if (!(node instanceof MethodInsnNode)) continue;
++                MethodInsnNode call = (MethodInsnNode)node;
++                if (!call.owner.equals("net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper") ||
++                        !call.name.equals("sendToServer") || !call.desc.equals("(Lnet/minecraftforge/fml/common/network/simpleimpl/IMessage;)V")) continue;
++                m.instructions.set(node, new MethodInsnNode(INVOKESTATIC, PKG + "BogoClient", "send",
++                    "(L" + call.owner + ";" + call.desc.substring(1), false));
++                return true;
++            }
++            // Incompatible versions keep the conservative packet check.
++            return add(m, CLIENT, "bogoPacket", "(Ljava/lang/Object;)Z", 0, false);
+         case "com.cleanroommc.bogosorter.common.network.CHotbarSwap":return bogoHotbarSwap(m,target);
+         case "com.cleanroommc.bogosorter.common.refill.RefillHandler":return bogo(m,target);
+         case "com.cleanroommc.bogosorter.common.sort.SortHandler":return bogo(m,target);
+@@ -538,6 +588,7 @@
+             case "net.minecraft.inventory.Container":
+             case "fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities":
+             case "com.cleanroommc.bogosorter.ShortcutHandler":
++            case "com.cleanroommc.bogosorter.common.HotbarSwap":
+             case "com.cleanroommc.bogosorter.common.network.NetworkHandler":
+             case "com.cleanroommc.bogosorter.common.network.CHotbarSwap":
+             case "com.cleanroommc.bogosorter.common.refill.RefillHandler":
+--- /dev/null
++++ b/src/ContainerGuard.java
+@@ -0,0 +1,49 @@
++package mycraft.yuyears.neofavoriteitems.legacy;
++
++import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsConfig;
++import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.inventory.ClickType;
++import net.minecraft.inventory.Container;
++import net.minecraft.inventory.Slot;
++import net.minecraft.item.ItemStack;
++
++/** Shared decision for a real menu click after GUI-specific gestures have been dispatched. */
++final class ContainerGuard {
++    private ContainerGuard() {}
++
++    static boolean blocks(EntityPlayer player, Container menu, Slot slot, int button, ClickType type,
++                          Policy policy, NeoFavoriteItemsConfig rules, boolean remote,
++                          boolean paired, boolean aeFiltered,
++                          java.util.function.ToIntFunction<Slot> resolve,
++                          java.util.function.IntPredicate protectedSlot) {
++        int source = resolve.applyAsInt(slot);
++        if (type == ClickType.PICKUP_ALL && paired && Transfer.collectable(menu)) return false;
++        ItemStack cursor = player.field_71071_by.func_70445_o();
++        boolean locked = protectedSlot.test(source);
++        if (locked && (source >= 118 || policy.block(rules, source, slot, type, button, cursor, remote)))
++            return true;
++        if (type == ClickType.SWAP && button >= 0 && button < 9) {
++            boolean partner = protectedSlot.test(button);
++            return partner && policy.block(rules, button, null, type, button, null, remote);
++        }
++        if (type != ClickType.PICKUP_ALL && type != ClickType.QUICK_MOVE) return false;
++        ItemStack stack = type == ClickType.PICKUP_ALL ? cursor :
++            slot == null ? ItemStack.field_190927_a : slot.func_75211_c();
++        if (type == ClickType.QUICK_MOVE && paired && HandyView.mergeEnabled(menu)) return false;
++        for (Slot candidate : menu.field_75151_b) {
++            int index = resolve.applyAsInt(candidate);
++            if (!protectedSlot.test(index)) continue;
++            if (index >= 118) {
++                if (HandyView.socketHit(candidate, stack, type)) return true;
++                continue;
++            }
++            if (type == ClickType.QUICK_MOVE) {
++                if (paired && Transfer.filtered(menu, candidate, aeFiltered)) continue;
++                if (policy.allow(index, Policy.Action.SHIFT) &&
++                    policy.accepts(index, candidate.func_75211_c(), stack, rules)) continue;
++            } else if (!policy.block(rules, index, candidate, type, button, stack, remote)) continue;
++            if (Transfer.hits(menu, source, index, candidate, stack, type)) return true;
++        }
++        return false;
++    }
++}
+--- a/src/Entry.java
++++ b/src/Entry.java
+@@ -10,7 +10,7 @@
+ 
+ @Mod(guiFactory="mycraft.yuyears.neofavoriteitems.legacy.Factory",modid=Entry.ID,name="Neo Favorite Items",version=Entry.VERSION,acceptedMinecraftVersions="[1.12.2]",acceptableRemoteVersions="*")
+ public final class Entry {
+-    static final String ID="neo_favorite_items", VERSION="1.12.2-1.5.3";
++    static final String ID="neo_favorite_items", VERSION="1.12.2-2.0.0-dev";
+     static volatile boolean remote;
+     static SimpleNetworkWrapper network;
+     @NetworkCheckHandler public boolean peer(Map<String,String> mods,Side side){
+@@ -33,6 +33,6 @@
+         network.registerMessage(Rules.Receive.class,Rules.class,1,Side.SERVER);
+         network.registerMessage(Rules.Client.class,Rules.class,1,Side.CLIENT);
+         if(event.getSide()==Side.CLIENT)new Nfi().init(event);
+-        System.out.println("[NFI] 1.5.3 ready on "+event.getSide());
++        System.out.println("[NFI] 2.0.0-dev ready on "+event.getSide());
+     }
+ }
+--- a/src/FavoriteMove.java
++++ b/src/FavoriteMove.java
+@@ -33,6 +33,7 @@
+     private final ServerLocks server;
+     private final Policy policy;
+     private final long original;
++    private int pairFirst = -1, pairSecond = -1;
+     private final ItemStack[] before = new ItemStack[CURSOR + 1];
+     private final Mark[] marks = new Mark[CURSOR + 1];
+ 
+@@ -80,6 +81,8 @@
+ 
+     // A partial removal keeps the original mark. Never guess among duplicate stacks.
+     private int destination(EntityPlayer player, int source) {
++        if (source == pairFirst) return pairSecond;
++        if (source == pairSecond) return pairFirst;
+         ItemStack item = before[source];
+         if (same(item, stack(player, source))) return source;
+         int found = -1;
+@@ -109,6 +112,8 @@
+         EntityPlayer player = ((InventoryPlayer)target).field_70458_d;
+         FavoriteMove move = before(player, ClickType.SWAP);
+         if (move == null) return;
++        move.pairFirst = first;
++        move.pairSecond = second;
+         move.before[first] = stack(player, second).func_77946_l();
+         move.before[second] = stack(player, first).func_77946_l();
+         for (int index : new int[]{first, second}) {
+--- a/src/HandyView.java
++++ b/src/HandyView.java
+@@ -9,6 +9,7 @@
+ public final class HandyView implements IItemHandlerModifiable {
+     private final IItemHandler base;
+     private final int[] map;
++    private final boolean sorting;
+     static boolean mergeEnabled(Container c){
+         if(!c.getClass().getName().equals("fi.dy.masa.enderutilities.inventory.container.ContainerHandyBag"))return false;
+         try{return c.getClass().getField("nfi151$merge")!=null;}catch(Exception e){return false;}
+@@ -37,9 +38,11 @@
+     HandyView(IItemHandler handler, int[] indices) {
+         base = handler;
+         map = indices;
++        sorting = true;
+     }
+     private HandyView(IItemHandler h,long mask,int start,int end,boolean dense,boolean inventory,EntityPlayer owner){
+         base=h;
++        sorting=false;
+         Object activeBag=null;
+         if(inventory)try{
+             Container c=owner.field_71070_bA;
+@@ -85,8 +88,18 @@
+     public int getSlots(){return map.length;}
+     public int getSlotLimit(int i){return map[i]<0?0:base.getSlotLimit(map[i]);}
+     public ItemStack getStackInSlot(int i){return map[i]<0?ItemStack.field_190927_a:base.getStackInSlot(map[i]);}
+-    public ItemStack insertItem(int i,ItemStack stack,boolean sim){return map[i]<0?stack:base.insertItem(map[i],stack,sim);}
+-    public ItemStack extractItem(int i,int count,boolean sim){return map[i]<0?ItemStack.field_190927_a:base.extractItem(map[i],count,sim);}
++    public ItemStack insertItem(int i, ItemStack stack, boolean sim) {
++        int slot = map[i];
++        if (slot < 0) return stack;
++        if (!sorting) return base.insertItem(slot, stack, sim);
++        return InventoryOperation.sorted(base, slot, () -> base.insertItem(slot, stack, sim));
++    }
++    public ItemStack extractItem(int i, int count, boolean sim) {
++        int slot = map[i];
++        if (slot < 0) return ItemStack.field_190927_a;
++        if (!sorting) return base.extractItem(slot, count, sim);
++        return InventoryOperation.sorted(base, slot, () -> base.extractItem(slot, count, sim));
++    }
+     public void setStackInSlot(int i,ItemStack stack){if(map[i]>=0)((IItemHandlerModifiable)base).setStackInSlot(map[i],stack);}
+     public boolean isItemValid(int i,ItemStack stack){return map[i]>=0&&base.isItemValid(map[i],stack);}
+ }
+--- /dev/null
++++ b/src/InteractionRules.java
+@@ -0,0 +1,32 @@
++package mycraft.yuyears.neofavoriteitems.domain;
++
++/** Policy bits are stable across saves and packets. This class has no game dependencies. */
++public final class InteractionRules {
++    private InteractionRules() {}
++
++    public enum Decision {
++        ALLOW, SERVER_RESTRICTION, SLOT_RESTRICTION, DEFAULT_RESTRICTION;
++
++        public boolean denied() {
++            return this != ALLOW;
++        }
++    }
++
++    public static boolean allows(int bit, int defaults, int yes, int no) {
++        return (no & bit) == 0 && ((defaults | yes) & bit) != 0;
++    }
++
++    public static Decision decide(int bit, int defaults, int yes, int no,
++                                  boolean enabled, boolean remote) {
++        if (remote && enabled) return Decision.SERVER_RESTRICTION;
++        if ((no & bit) != 0) return Decision.SLOT_RESTRICTION;
++        if ((yes & bit) != 0 || (!enabled && !remote) || (defaults & bit) != 0)
++            return Decision.ALLOW;
++        return Decision.DEFAULT_RESTRICTION;
++    }
++
++    public static boolean pairTouches(long locked, int first, int second) {
++        if (first < 0 || first >= 9 || second < 9 || second >= 36) return true;
++        return (locked & ((1L << first) | (1L << second))) != 0;
++    }
++}
+--- a/src/InventoryOperation.java
++++ b/src/InventoryOperation.java
+@@ -21,6 +21,30 @@
+             PlayerSlots.resolve(menu.func_75139_a(id), inventory);
+     }
+ 
++    private InventoryOperation(InventoryPlayer inv, int slot) {
++        inventory = inv;
++        source = slot;
++        type = null;
++        button = -1;
++    }
++
++    static ItemStack sorted(net.minecraftforge.items.IItemHandler handler, int slot,
++                            java.util.function.Supplier<ItemStack> operation) {
++        net.minecraftforge.items.SlotItemHandler view = new net.minecraftforge.items.SlotItemHandler(handler, slot, 0, 0);
++        InventoryPlayer inv = PlayerSlots.backing(view);
++        if (inv == null) return operation.get();
++        int index = PlayerSlots.resolve(view, inv);
++        if (index < 0) return operation.get();
++        InventoryOperation previous = CURRENT.get();
++        CURRENT.set(new InventoryOperation(inv, index));
++        try {
++            return operation.get();
++        } finally {
++            if (previous == null) CURRENT.remove();
++            else CURRENT.set(previous);
++        }
++    }
++
+     public static ItemStack click(Container menu, int id, int button, ClickType type, EntityPlayer player) {
+         InventoryOperation previous = CURRENT.get();
+         InventoryOperation current = new InventoryOperation(player, menu, id, button, type);
+@@ -42,6 +66,7 @@
+     static Policy.Action action(InventoryPlayer inv, int index) {
+         InventoryOperation op = CURRENT.get();
+         if (op == null || op.inventory != inv) return null;
++        if (op.type == null) return index == op.source ? SORT : null;
+         if (op.type == ClickType.QUICK_MOVE) return SHIFT;
+         if (op.type == ClickType.PICKUP_ALL) return DOUBLE;
+         if (op.type == ClickType.QUICK_CRAFT) return DRAG;
+@@ -69,7 +94,7 @@
+     static boolean blockExtract(InventoryPlayer inv, int index, Policy policy) {
+         Policy.Action action = action(inv, index);
+         if (action == null) return policy.tier > 0 && !policy.allow(index, EXTRACT);
+-        if (action == SHIFT || action == DOUBLE || action == DRAG)
++        if (action == SORT || action == SHIFT || action == DOUBLE || action == DRAG)
+             return !policy.allow(index, action);
+         return false;
+     }
+@@ -79,7 +104,7 @@
+         if (action == null) return !InventoryHooks.accepts(inv, index, stack, true);
+         if (action == SHIFT)
+             return !policy.allow(index, SHIFT) || !InventoryHooks.accepts(inv, index, stack, false);
+-        if (action == DRAG || action == DOUBLE) return !policy.allow(index, action);
++        if (action == SORT || action == DRAG || action == DOUBLE) return !policy.allow(index, action);
+         return false;
+     }
+ 
+--- a/src/Nfi.java
++++ b/src/Nfi.java
+@@ -359,7 +359,7 @@
+         // filters source and destination lists; a vanilla click is still
+         // checked by ClickGuard if BogoSorter declines the gesture.
+         if(space&&button==0&&!marking&&ClickGuard.bogoRegion(g,s))return;
+-        if(button==2&&i<118&&sorting.available()&&Batch.paired()&&!(g instanceof net.minecraft.client.gui.inventory.GuiContainerCreative))return;
++        if(button==2&&i<118&&sorting.available()&&(Batch.paired()||BogoClient.smart(favorites)&&!favorites.locked(i))&&!(g instanceof net.minecraft.client.gui.inventory.GuiContainerCreative))return;
+         boolean click=button>=0 && button<=2;
+         boolean dragging=button==-1 && (Mouse.isButtonDown(0)||Mouse.isButtonDown(1));
+         if(dragging && ((swallowed&1)!=0 && Mouse.isButtonDown(0) ||
+--- a/src/Policy.java
++++ b/src/Policy.java
+@@ -1,6 +1,7 @@
+ package mycraft.yuyears.neofavoriteitems.legacy;
+ 
+ import mycraft.yuyears.neofavoriteitems.*;
++import mycraft.yuyears.neofavoriteitems.domain.InteractionRules;
+ import net.minecraft.inventory.*;
+ import net.minecraft.item.ItemStack;
+ import java.util.*;
+@@ -89,9 +90,8 @@
+         try{other.write(b);read(b);version++;}finally{b.release();}
+     }
+     public boolean allow(int i,Action a){
+-        int b=a.bit();
+-        if(i>=0&&i<COUNT){if((no[i]&b)!=0)return false;if((yes[i]&b)!=0)return true;}
+-        return (defaults&b)!=0;
++        boolean scoped = i >= 0 && i < COUNT;
++        return InteractionRules.allows(a.bit(), defaults, scoped ? yes[i] : 0, scoped ? no[i] : 0);
+     }
+     // This checks compatibility, not the input source. PICK, STACK and SHIFT
+     // must not gate one another.
+@@ -141,9 +141,9 @@
+         return denies(i,a,enabled,remote);
+     }
+     boolean denies(int i,Action a,boolean enabled,boolean remote){
+-        if(remote&&enabled)return true;
+-        if(i>=0 && i<41 && mode(i,a)!=0)return !allow(i,a);
+-        return (enabled||remote)&&!allow(-1,a);
++        boolean scoped = i >= 0 && i < 41;
++        return InteractionRules.decide(a.bit(), defaults, scoped ? yes[i] : 0, scoped ? no[i] : 0,
++            enabled, remote).denied();
+     }
+ }
+ 
+--- a/src/ServerLocks.java
++++ b/src/ServerLocks.java
+@@ -114,26 +114,8 @@
+     private boolean blocked(EntityPlayerMP p,Container c,Slot s,int button,ClickType type){
+         if(!guard())return false;
+         long mask=bagLocks(c);
+-        int src=index(p,c,s);
+-        if(type==ClickType.PICKUP_ALL&&Transfer.collectable(c))return false;
+-        if(protects(src,mask)&&src>=118)return true;
+-        if(protects(src,mask)&&policy.block(Rules.local(),src,s,type,button,p.field_71071_by.func_70445_o(),remote))return true;
+-        if(!guard())return false;
+-        if(type==ClickType.SWAP && button>=0 && button<9 && locked(button)&&policy.block(Rules.local(),button,null,type,button,null,remote))return true;
+-        if(type!=ClickType.PICKUP_ALL && type!=ClickType.QUICK_MOVE)return false;
+-        ItemStack stack=type==ClickType.PICKUP_ALL?p.field_71071_by.func_70445_o():
+-            s==null?ItemStack.field_190927_a:s.func_75211_c();
+-        for(Slot dst:c.field_75151_b){
+-            int target=index(p,c,dst);
+-            if(!protects(target,mask))continue;
+-            if(type==ClickType.QUICK_MOVE&&HandyView.mergeEnabled(c))continue;
+-            if(target>=118){if(HandyView.socketHit(dst,stack,type))return true;continue;}
+-            if(type==ClickType.PICKUP_ALL&&!policy.block(Rules.local(),target,dst,type,button,stack,remote))continue;
+-            if(type==ClickType.QUICK_MOVE&&Transfer.filtered(c,dst,true))continue;
+-            if(type==ClickType.QUICK_MOVE&&policy.allow(target,Policy.Action.SHIFT)&&policy.accepts(target,dst.func_75211_c(),stack,Rules.local()))continue;
+-            if(Transfer.hits(c,src,target,dst,stack,type))return true;
+-        }
+-        return false;
++        return ContainerGuard.blocks(p, c, s, button, type, policy, Rules.local(), remote,
++            true, true, slot -> index(p, c, slot), index -> protects(index, mask));
+     }
+     private static boolean refresh(EntityPlayerMP p){
+         p.func_71120_a(p.field_71070_bA);
+--- a/src/SorterCompat.java
++++ b/src/SorterCompat.java
+@@ -15,6 +15,22 @@
+         if (!(target instanceof InventoryPlayer)) return false;
+         InventoryPlayer inv = (InventoryPlayer)target;
+         return disallowed(inv, a, SWAP) || disallowed(inv, b, SWAP);
++    }
++
++    public static boolean blockPick(InventoryPlayer inv, int index) {
++        if (index < 0 || index >= 36) return true;
++        int target = inv.func_184433_k();
++        return target != index && hotbar(inv, index, target);
++    }
++
++    public static boolean blockCreativePick(InventoryPlayer inv, ItemStack item) {
++        int source = inv.func_184429_b(item);
++        if (source >= 0) return source >= 9 && blockPick(inv, source);
++        int target = inv.func_184433_k();
++        if (disallowed(inv, target, SWAP)) return true;
++        // Creative pick parks a displaced item in the first free slot.
++        int parking = inv.func_70447_i();
++        return parking >= 0 && !inv.func_70301_a(target).func_190926_b() && disallowed(inv, parking, SWAP);
+     }
+ 
+     public static boolean offhand(EntityPlayer player, int index) {
+@@ -55,11 +71,17 @@
+         if (start < 0 || end > handler.getSlots() || start >= end) return new Range(handler, start, end);
+         int[] map = new int[end - start];
+         int count = 0;
++        boolean scoped = false;
+         for (int i = start; i < end; i++) {
+             Slot slot = new SlotItemHandler(handler, i, 0, 0);
+-            if (policy(slot) == null) map[count++] = i;
++            Policy policy = policy(slot);
++            if (policy != null) {
++                if (!policy.allow(PlayerSlots.resolve(slot, PlayerSlots.backing(slot)), SORT)) continue;
++                scoped = true;
++            }
++            map[count++] = i;
+         }
+-        if (count == map.length) return new Range(handler, start, end);
++        if (count == map.length && !scoped) return new Range(handler, start, end);
+         return new Range(new HandyView(handler, java.util.Arrays.copyOf(map, count)), 0, count);
+     }
+ 
+@@ -69,11 +91,23 @@
+         return InventoryHooks.policy(inv, PlayerSlots.resolve(slot, inv));
+     }
+ 
++    // Inventory Tweaks executes real mouse clicks. Only include a favorite when
++    // both the sort rule and the independent click/deposit rules permit them.
++    private static boolean freezeSlot(Slot slot) {
++        Policy policy = policy(slot);
++        if (policy == null) return false;
++        InventoryPlayer inv = PlayerSlots.backing(slot);
++        int index = PlayerSlots.resolve(slot, inv);
++        return !policy.allow(index, SORT) || !policy.allow(index, STACK) ||
++            !policy.allow(index, LEFT) || !policy.allow(index, RIGHT) ||
++            policy == Policy.client && Nfi.mandatory(LEFT);
++    }
++
+     private static boolean locked(Map<?,?> refs, Object section, int index) {
+         Object slots = refs.get(section);
+         if (!(slots instanceof List) || index < 0 || index >= ((List<?>)slots).size()) return false;
+         Object slot = ((List<?>)slots).get(index);
+-        return slot instanceof Slot && policy((Slot)slot) != null;
++        return slot instanceof Slot && freezeSlot((Slot)slot);
+     }
+ 
+     public static boolean blockMove(Map<?,?> refs, Object from, int src, Object to, int dst) {
+@@ -109,7 +143,7 @@
+             boolean[] frozen = ((boolean[])flags.get(sorter)).clone();
+             int[] locks = ((int[])priorities.get(sorter)).clone();
+             for (int i = 0; i < Math.min(slots.size(), Math.min(frozen.length, locks.length)); i++) {
+-                if (!(slots.get(i) instanceof Slot) || policy((Slot)slots.get(i)) == null) continue;
++                if (!(slots.get(i) instanceof Slot) || !freezeSlot((Slot)slots.get(i))) continue;
+                 frozen[i] = true;
+                 locks[i] = Integer.MAX_VALUE;
+             }
+--- a/src/Transfer.java
++++ b/src/Transfer.java
+@@ -87,9 +87,9 @@
+             }
+             ItemStack there=dst.func_75211_c();
+             if(there.func_190926_b()){
+-                if(type==ClickType.QUICK_MOVE)return true;
+-            }else if((stack.func_190926_b() || ItemStack.func_179545_c(there,stack)) &&
+-                (type==ClickType.PICKUP_ALL || there.func_190916_E()<dst.func_178170_b(there)))return true;
++                if(type==ClickType.QUICK_MOVE)return !stack.func_190926_b() && dst.func_75214_a(stack) && dst.func_178170_b(stack)>0;
++            }else if((stack.func_190926_b() || net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(there,stack)) &&
++                (type==ClickType.PICKUP_ALL || there.func_190916_E()<Math.min(there.func_77976_d(),dst.func_178170_b(there))))return true;
+         return false;
+     }
+ }
+--- a/tests/BlendCheck.java
++++ b/tests/BlendCheck.java
+@@ -75,6 +75,28 @@
+         verify(SorterCompat.dropoff(player(),inv.func_70301_a(9))&&!SorterCompat.dropoff(player(),inv.func_70301_a(11)),"Quark dropoff stack identity");
+         verify(SorterCompat.offhand(player(),9)&&!SorterCompat.offhand(player(),11),"Quark offhand permission");
+         setup();
++        ServerLocks state = ServerLocks.state(player().field_71135_a);
++        state.policy.change(9, Policy.Action.SORT, 1);
++        SortingHandler.sortInventory(wrapper,9,36);
++        verify(count(inv,9)==23 && count(inv,10)==0 && count(inv,15)==0 && count(inv,17)==0,
++            "Quark explicit SORT merges exactly 23, empty lock excluded");
++        verify(wrapper.extractItem(9,1,false).func_190926_b() && count(inv,9)==23,
++            "sort authorization never leaks to extraction");
++        state.policy.change(9, Policy.Action.SORT, 0);
++        setup();
++        inv.field_70461_c=0;
++        inv.func_184430_d(9);
++        verify(count(inv,9)==8 && count(inv,0)==0,"pick locked source protected");
++        inv.func_184430_d(15);
++        verify(count(inv,0)==12 && count(inv,15)==0,"unrelated lock permits pick");
++        setup();
++        inv.field_70461_c=0;
++        inv.func_184434_a(new ItemStack(Blocks.field_150348_b));
++        verify(count(inv,9)==8 && count(inv,0)==0,"creative pick protects matching source");
++        inv.func_184434_a(new ItemStack(Blocks.field_150346_d));
++        verify(inv.field_70461_c==1 && count(inv,1)==5,"creative selection of existing hotbar stack");
++        inv.field_70461_c=0;
++        setup();
+     }
+     void click(int index,int button,ClickType type){
+         mc.field_71442_b.func_187098_a(0,index,button,type,mc.field_71439_g);
+@@ -102,7 +124,16 @@
+                 if(t==15){n.set(9,true);n.set(10,true);}
+                 if(t==27){
+                     verify(Rules.local().slotBehavior.moveBehavior==SlotMoveBehavior.STAY_AT_POSITION,"default fixed");
+-                    managers();server(this::sort);
++                    managers();
++                    Policy.client.change(10,Policy.Action.SORT,1);
++                    IContainerManager mgr=new MirroredContainerManager(mc.field_71439_g.field_71069_bz);
++                    verify(mgr.getFirstEmptyIndex(ContainerSection.INVENTORY)==2,
++                        "IT preserves independent click restrictions");
++                    for(Policy.Action action:new Policy.Action[]{Policy.Action.LEFT,Policy.Action.RIGHT,Policy.Action.STACK})
++                        Policy.client.change(10,action,1);
++                    verify(mgr.getFirstEmptyIndex(ContainerSection.INVENTORY)==1,"IT permitted empty favorite available");
++                    Policy.client.reset(10);
++                    server(this::sort);
+                     n.set(10,false);
+                     Policy.client.change(9,Policy.Action.LEFT,1);
+                     Policy.client.change(9,Policy.Action.RIGHT,1);
+@@ -147,11 +178,19 @@
+                 }
+                 if(t==175){
+                     assertMark(14,4,"rapid pickup and placement");
+-                    server(()->new MessageChangeHotbar().swap(player().field_71071_by,2,14));
++                    server(()->{
++                        InventoryPlayer inv=player().field_71071_by;
++                        inv.func_70299_a(2,inv.func_70301_a(14).func_77946_l());
++                        new MessageChangeHotbar().swap(inv,2,14);
++                    });
+                 }
+                 if(t==190){
+                     assertMark(2,4,"Quark permitted swap follows");
+-                    server(()->new MessageChangeHotbar().swap(player().field_71071_by,2,14));
++                    server(()->{
++                        InventoryPlayer inv=player().field_71071_by;
++                        new MessageChangeHotbar().swap(inv,2,14);
++                        inv.func_70299_a(2,ItemStack.field_190927_a);
++                    });
+                 }
+                 if(t==205){
+                     assertMark(14,4,"Quark return");
+--- a/tests/BlendNovaCheck.java
++++ b/tests/BlendNovaCheck.java
+@@ -20,7 +20,9 @@
+ import com.cleanroommc.bogosorter.ShortcutHandler;
+ import com.cleanroommc.bogosorter.api.ISlot;
+ import com.cleanroommc.bogosorter.common.sort.*;
+-import com.cleanroommc.bogosorter.common.network.CHotbarSwap;
++import com.cleanroommc.bogosorter.common.network.*;
++import com.cleanroommc.bogosorter.common.lock.SlotLock;
++import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+ import ae2.api.config.Actionable;
+ import ae2.api.stacks.AEItemKey;
+ import ae2.core.definitions.AEItems;
+@@ -116,6 +118,70 @@
+             verify(count[0]==2,"Mouse Tweaks resumes on release");
+             n.set(31,false);
+         }finally{field.set(null,old);}
++    }
++    void singleEnd() throws Exception {
++        GuiContainer g=(GuiContainer)m.field_71462_r;
++        Container c=g.field_147002_h;
++        int id=at(g,15).field_75222_d;
++        var cap=SlotLock.getClientCap();
++        long saved=cap.getLockedSlots();
++        boolean strict=Policy.client.strict();
++        try {
++            cap.setLockedSlots(1L<<18);
++            Policy.client.strict(false);
++            List<IMessage> packets=new ArrayList<>();
++            CShortcut transfer=new CShortcut(CShortcut.Type.MOVE_ALL,id);
++            BogoClient.dispatch(transfer,c,n.favorites,packets::add);
++            verify(packets.size()==3 && packets.get(1)==transfer,"Bogo scoped native shortcut order");
++            verify(cap.getLockedSlots()==(1L<<18),"Bogo local capability preserved");
++            if(packets.size()==3)server(()->{
++                var player=p();
++                var guard=ServerLocks.state(player.field_71135_a);
++                var serverCap=com.cleanroommc.bogosorter.common.lock.LockSlotCapability.getForPlayer(player);
++                long bits=guard.bits, old=serverCap.getLockedSlots();
++                try {
++                    guard.bits=0;
++                    for(IMessage message:packets)((IPacket)message).executeServer(player.field_71135_a);
++                    verify(serverCap.getLockedSlots()==(1L<<18),"Bogo server restores prior lock");
++                    verify(count(player.field_71071_by,9)==7 && count(player.field_71071_by,35)==5 &&
++                        count(player.field_71071_by,15)==0 && count(player.field_71071_by,21)==0,
++                        "Bogo native mask alone keeps lock and moves free stacks");
++                } finally {
++                    guard.bits=bits;
++                    serverCap.setLockedSlots(old);
++                    chest.func_174888_l();
++                    reset(player.field_71071_by);
++                }
++            });
++            packets.clear();
++            BogoClient.dispatch(new CHotbarSwap(2,15),c,n.favorites,packets::add);
++            verify(packets.size()==1,"single-end free hotbar pair");
++            packets.clear();
++            BogoClient.dispatch(new CHotbarSwap(0,15),c,n.favorites,packets::add);
++            verify(packets.isEmpty(),"single-end protected hotbar pair");
++            BogoClient.dispatch(new CShortcut(CShortcut.Type.MOVE_ALL,at(g,9).field_75222_d),c,n.favorites,packets::add);
++            verify(packets.isEmpty(),"single-end protected shortcut source");
++            CSort sort=new CSort(Collections.emptyList(),Collections.emptyList(),Collections.emptyList(),id,true);
++            BogoClient.dispatch(sort,c,n.favorites,packets::add);
++            verify(packets.size()==3 && packets.get(1)==sort,"single-end scoped sort");
++            packets.clear();
++            try {
++                BogoClient.dispatch(transfer,c,n.favorites,msg->{
++                    if(msg==transfer)throw new IllegalStateException("test send");
++                    packets.add(msg);
++                });
++            } catch(IllegalStateException expected) {
++                verify(packets.size()==2 && packets.get(1) instanceof UpdateSlotLock,"restore after failed send");
++            }
++            Policy.client.strict(true);
++            packets.clear();
++            BogoClient.dispatch(transfer,c,n.favorites,packets::add);
++            verify(packets.isEmpty(),"single-end strict mode");
++            verify(!ClickGuard.blocks(n,c,at(g,15),2,ClickType.SWAP,true),"unrelated space key does not block free swap");
++        } finally {
++            cap.setLockedSlots(saved);
++            Policy.client.strict(strict);
++        }
+     }
+     void chestClick(boolean reverse)throws Exception{
+         GuiContainer g=(GuiContainer)m.field_71462_r;
+@@ -368,6 +434,7 @@
+                         p().func_71007_a(chest);
+                     });
+                 }
++                if(t==51)singleEnd();
+                 if(t==55)mouseCapture((GuiContainer)m.field_71462_r);
+                 if(t==65)chestClick(false);
+                 if(t==85){
+--- /dev/null
++++ b/tests/InteractionRulesTest.java
+@@ -0,0 +1,37 @@
++import mycraft.yuyears.neofavoriteitems.domain.InteractionRules;
++
++public final class InteractionRulesTest {
++    private static int checks;
++
++    private static void check(boolean ok) {
++        checks++;
++        if (!ok) throw new AssertionError("Rule case " + checks);
++    }
++
++    public static void main(String[] args) {
++        for (int action = 0; action < 28; action++) {
++            int bit = 1 << action;
++            for (int flags = 0; flags < 32; flags++) {
++                boolean global = (flags & 1) != 0;
++                boolean yes = (flags & 2) != 0;
++                boolean no = (flags & 4) != 0;
++                boolean enabled = (flags & 8) != 0;
++                boolean remote = (flags & 16) != 0;
++                int defaults = (global ? bit : 0) | 0x70000000;
++                boolean expected = !no && (yes || global);
++                check(InteractionRules.allows(bit, defaults, yes ? bit : 0, no ? bit : 0) == expected);
++                boolean denied = remote && enabled || (no || !yes && !global && (enabled || remote));
++                check(InteractionRules.decide(bit, defaults, yes ? bit : 0, no ? bit : 0,
++                    enabled, remote).denied() == denied);
++            }
++        }
++        for (int i = 0; i < 9; i++)
++            for (int j = 9; j < 36; j++)
++                for (int lock = 0; lock < 41; lock++)
++                    check(InteractionRules.pairTouches(1L << lock, i, j) == (lock == i || lock == j));
++        check(InteractionRules.pairTouches(0, -1, 9));
++        check(InteractionRules.pairTouches(0, 9, 12));
++        check(InteractionRules.pairTouches(0, 0, 36));
++        System.out.println("PASS pure Java checks " + checks);
++    }
++}

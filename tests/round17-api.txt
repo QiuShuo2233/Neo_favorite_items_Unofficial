@@ -1,0 +1,32 @@
+Identical paths and nonprivate signatures: 204 paths, 1566 members
+Changed excluding debug info: mycraft/yuyears/neofavoriteitems/client/NeoFavoriteItemsConfigScreen.class
+Changed excluding debug info: mycraft/yuyears/neofavoriteitems/client/ui/NfiUiRenderer.class
+Changed excluding debug info: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.class
+Changed excluding debug info: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiDropdown.class
+Changed excluding debug info: mycraft/yuyears/neofavoriteitems/client/ui/layout/NfiConfigPanel.class
+Changed excluding debug info: mycraft/yuyears/neofavoriteitems/legacy/Markers.class
+Removed: mycraft/yuyears/neofavoriteitems/client/NeoFavoriteItemsConfigScreen.selectLayer (I)V
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/NfiUiRenderer.CONTROL_FILL_HOVER I
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/NfiUiRenderer.SEGMENT_TOP_LINE I
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/NfiUiRenderer.SELECTED I
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.channelSlider (ILjava/lang/String;DD)Lmycraft/yuyears/neofavoriteitems/client/ui/control/NfiSlider;
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$channelSlider$10 (I)Ljava/lang/Double;
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$channelSlider$11 (Ljava/lang/String;Ljava/lang/Double;)Ljava/lang/String;
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$channelSlider$8 (I)Ljava/lang/Double;
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$channelSlider$9 (ILjava/lang/Double;)V
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$12 (I)Ljava/lang/Double;
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$13 (ILjava/lang/Double;)V
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$14 (I)Ljava/lang/Double;
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$15 (Ljava/lang/String;Ljava/lang/Double;)Ljava/lang/String;
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$setOpen$16 (Lmycraft/yuyears/neofavoriteitems/client/ui/NfiWidget;)V
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiDropdown.isInside (DD)Z
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/layout/NfiConfigPanel.inViewport (I)Z
+Removed: mycraft/yuyears/neofavoriteitems/client/ui/layout/NfiConfigPanel.sectionHeaderVisible (II)Z
+Removed: mycraft/yuyears/neofavoriteitems/legacy/Markers.ICONS [Lnet/minecraft/util/ResourceLocation;
+Removed: mycraft/yuyears/neofavoriteitems/legacy/Markers.icon (Ljava/lang/String;)Lnet/minecraft/util/ResourceLocation;
+Removed: mycraft/yuyears/neofavoriteitems/legacy/Markers.last I
+Added: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$10 (I)Ljava/lang/Double;
+Added: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$11 (Ljava/lang/String;Ljava/lang/Double;)Ljava/lang/String;
+Added: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$8 (I)Ljava/lang/Double;
+Added: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$hsvSlider$9 (ILjava/lang/Double;)V
+Added: mycraft/yuyears/neofavoriteitems/client/ui/control/NfiColorPicker.lambda$setOpen$12 (Lmycraft/yuyears/neofavoriteitems/client/ui/NfiWidget;)V

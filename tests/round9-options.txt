@@ -1,0 +1,103 @@
+JAR SHA-256 b44c9e62ef7f0f6fd5be51c81629e45686d2d6cee57dff0812f654c750f155d7
+Random logic.sound_feedback, FOOD, clip, logic.pitch, 死亡保护, PICK, 临时绕过策略, opacity_label, 手提包内部锁定, nfi14.hud
+
+solo
+NFI hooks | applied=11 pending=1 absent=30 failed=0 coreDegraded=false
+PASS solo mode
+PASS solo sound false
+PASS solo sound true
+PASS solo pitch 0.5 actual=0.5
+PASS solo sound true
+PASS solo pitch 1.5 actual=1.5
+PASS solo hud false
+PASS solo hud true
+PASS solo clip true
+PASS solo opacity 0.25 actual=0.25
+PASS solo clip false
+PASS solo opacity 0.75 actual=0.75
+PASS solo bypass 1 allowed=true now=false held=true
+PASS solo bypass 2 allowed=true now=false held=false
+PASS solo bypass 0 allowed=true now=true held=true
+PASS solo bag false internal=false player=true
+PASS solo bag true internal=true player=true
+PASS solo bag lock
+PASS solo food EAT false
+PASS solo food DRINK false
+PASS solo pickup false 8/2
+PASS solo food EAT true
+PASS solo food DRINK true
+PASS solo pickup true 10/0
+PASS solo death 1 actual=1
+PASS solo death rule 1
+PASS solo death 2 actual=2
+PASS solo death rule 2
+PASS solo death 0 actual=0
+PASS solo death rule 0
+DONE solo failures=0
+
+only
+NFI hooks | applied=11 pending=1 absent=30 failed=0 coreDegraded=false
+PASS only mode
+PASS only sound false
+PASS only sound true
+PASS only pitch 0.5 actual=0.5
+PASS only sound true
+PASS only pitch 1.5 actual=1.5
+PASS only hud false
+PASS only hud true
+PASS only clip true
+PASS only opacity 0.25 actual=0.25
+PASS only clip false
+PASS only opacity 0.75 actual=0.75
+PASS only bypass 1 allowed=true now=false held=true
+PASS only bypass 2 allowed=true now=false held=false
+PASS only bypass 0 allowed=true now=true held=true
+PASS only bag false internal=false player=true
+PASS only bag true internal=true player=true
+PASS only bag lock
+PASS only food EAT false
+PASS only food DRINK false
+PASS only pickup false 8/2
+PASS only food EAT true
+PASS only food DRINK true
+PASS only pickup true 10/0
+PASS only unpaired no admin
+DONE only failures=0
+
+remote
+NFI hooks | applied=11 pending=1 absent=30 failed=0 coreDegraded=false
+PASS remote mode
+PASS remote sound false
+PASS remote sound true
+PASS remote pitch 0.5 actual=0.5
+PASS remote sound true
+PASS remote pitch 1.5 actual=1.5
+PASS remote hud false
+PASS remote hud true
+PASS remote clip true
+PASS remote opacity 0.25 actual=0.25
+PASS remote clip false
+PASS remote opacity 0.75 actual=0.75
+PASS remote bypass 1 allowed=true now=false held=true
+PASS remote bypass 2 allowed=true now=false held=false
+PASS remote bypass 0 allowed=true now=true held=true
+PASS remote bag false internal=false player=true
+PASS remote bag true internal=true player=true
+PASS remote bag lock
+PASS remote food EAT false
+PASS remote food DRINK false
+PASS remote pickup false 8/2
+PASS remote food EAT true
+PASS remote food DRINK true
+PASS remote pickup true 10/0
+PASS remote death 1 actual=1
+PASS remote death 2 actual=2
+PASS remote death 0 actual=0
+DONE remote failures=0
+
+remote-server
+NFI hooks | applied=8 pending=4 absent=30 failed=0 coreDegraded=false
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 9/9
+PASS death=0
+PASS death=1
+PASS death=2

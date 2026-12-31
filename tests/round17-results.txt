@@ -1,0 +1,522 @@
+JAR SHA-256 50ecc38df18e8e45b8f50624d61ac2f1537050c5267dc847c000c27e69771285
+
+ae
+CHECK OK workbench Q and CtrlQ locked
+CHECK OK pressure step=0 locked=2 free=0 grid=0
+CHECK OK full inventory refund returns entire remainder
+CHECK OK original source exclusions preserved
+CHECK OK local recipe source caps extraction
+CHECK OK local recipe refund respects lock
+CHECK OK pressure step=1 locked=2 free=0 grid=2
+CHECK OK pressure step=2 locked=2 free=1 grid=0
+CHECK OK pressure step=3 locked=0 free=0 grid=2
+CHECK OK pressure step=4 locked=2 free=0 grid=6
+CHECK OK pressure step=5 locked=0 free=0 grid=2
+CHECK OK pressure step=6 locked=2 free=0 grid=2
+CHECK OK pressure step=7 locked=2 free=0 grid=0
+CHECK OK pressure step=8 locked=2 free=0 grid=1
+CHECK OK pressure step=9 locked=2 free=0 grid=2
+CHECK OK Bogo initial mirror
+CHECK OK Bogo mirror suppresses world Q
+CHECK OK Tab releases only mirrored Bogo lock
+CHECK OK Tab permits Q and throw
+CHECK OK Tab release restores Bogo mirror
+CHECK OK Bogo selective release DROP
+CHECK OK Bogo world Q with DROP
+CHECK OK Bogo independent DROP
+CHECK OK Bogo restored mirror DROP
+CHECK OK Bogo selective release THROW
+CHECK OK Bogo world Q with THROW
+CHECK OK Bogo independent THROW
+CHECK OK Bogo restored mirror THROW
+CHECK OK Bogo mode release DRAG
+CHECK OK Bogo mode release LEFT
+CHECK OK Bogo off releases only own mirror
+CHECK OK Bogo on restores mirror
+CHECK OK Bogo own lock kept
+CHECK OK HEI client source list
+CHECK OK HEI actual transfer 0 counts 7,16,1
+CHECK OK HEI actual transfer 1 counts 7,17,0
+CHECK OK HEI actual transfer 2 counts 6,17,1
+CHECK OK client controller Shift skips two locked stacks
+CHECK OK server controller Shift skips two locked stacks
+CHECK OK server received locks
+CHECK OK AE locked item visible
+CHECK OK AE denies automated extraction simulate=true
+CHECK OK AE mismatched insert simulate=true
+CHECK OK AE denies automated extraction simulate=false
+CHECK OK AE mismatched insert simulate=false
+CHECK OK AE direct removal denied
+CHECK OK AE automatic stack deny simulate=true
+CHECK OK AE automatic stack deny simulate=false
+CHECK OK AE simulation has no side effect
+CHECK OK AE explicit stack allow
+CHECK OK AE explicit extract allow
+CHECK OK AE free stack works
+CHECK OK scoped quick move
+CHECK OK Shift distinct from ground pickup
+CHECK OK context cleared on exception
+CHECK OK automatic input restored
+CHECK OK server CheckedMenu mode=8 button=0 room=33 quick move allowed
+CHECK OK server CheckedMenu mode=8 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server CheckedMenu mode=8 button=1 room=4 quick move allowed
+CHECK OK server CheckedMenu mode=8 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK server CheckedMenu mode=8 button=0 room=0 quick move allowed
+CHECK OK server CheckedMenu mode=8 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK server AutoStoreMenu mode=9 button=0 room=33 quick move allowed
+CHECK OK server AutoStoreMenu mode=9 button=0 room=33 lock=32 target=1 count=33 remainder=0
+CHECK OK server AutoStoreMenu mode=9 button=1 room=4 quick move allowed
+CHECK OK server AutoStoreMenu mode=9 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK server AutoStoreMenu mode=9 button=0 room=0 quick move allowed
+CHECK OK server AutoStoreMenu mode=9 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK server CallbackMenu mode=10 button=0 room=33 quick move allowed
+CHECK OK server CallbackMenu mode=10 button=0 room=33 native callback exactly once
+CHECK OK server CallbackMenu mode=10 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server CallbackMenu mode=10 button=1 room=4 quick move allowed
+CHECK OK server CallbackMenu mode=10 button=1 room=4 native callback exactly once
+CHECK OK server CallbackMenu mode=10 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK server CallbackMenu mode=10 button=0 room=0 quick move allowed
+CHECK OK server CallbackMenu mode=10 button=0 room=0 native callback exactly once
+CHECK OK server CallbackMenu mode=10 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK server UnsafeMenu mode=3 button=1 room=33 no item-wide preflight
+CHECK OK server UnsafeMenu mode=3 button=1 room=33 preflight did not mutate inventory
+CHECK OK server UnsafeMenu mode=3 button=1 room=33 native no-op preserved
+CHECK OK server MixedMenu mode=5 button=1 room=33 no item-wide preflight
+CHECK OK server MixedMenu mode=5 button=1 room=33 preflight did not mutate inventory
+CHECK OK server AlteredMenu mode=6 button=1 room=33 no item-wide preflight
+CHECK OK server AlteredMenu mode=6 button=1 room=33 preflight did not mutate inventory
+CHECK OK native collection guard present
+CHECK OK double click collects only unlocked matching stack
+CHECK OK server CallbackMenu mode=10 button=1 room=4 quick move allowed
+CHECK OK server CallbackMenu mode=10 button=1 room=4 native callback exactly once
+CHECK OK server CallbackMenu mode=10 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK locked source stays protected tier=0
+CHECK OK no scan QUICK_MOVE tier=0 paired=false
+CHECK OK no scan PICKUP_ALL tier=0 paired=false
+CHECK OK no scan QUICK_MOVE tier=0 paired=true
+CHECK OK no scan PICKUP_ALL tier=0 paired=true
+CHECK OK server CallbackMenu mode=10 button=1 room=4 quick move allowed
+CHECK OK server CallbackMenu mode=10 button=1 room=4 native callback exactly once
+CHECK OK server CallbackMenu mode=10 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK locked source stays protected tier=1
+CHECK OK no scan QUICK_MOVE tier=1 paired=false
+CHECK OK no scan PICKUP_ALL tier=1 paired=false
+CHECK OK no scan QUICK_MOVE tier=1 paired=true
+CHECK OK no scan PICKUP_ALL tier=1 paired=true
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 locked partial target protected
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 locked empty target protected
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=33 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=4 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=0 quick move allowed
+CHECK OK server ContainerUpgradeBus mode=0 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK server OtherMenu mode=1 button=0 room=33 quick move allowed
+CHECK OK server OtherMenu mode=1 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server OtherMenu mode=2 button=1 room=33 quick move allowed
+CHECK OK server OtherMenu mode=2 button=1 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server UnsafeMenu mode=3 button=0 room=33 no item-wide preflight
+CHECK OK server UnsafeMenu mode=3 button=0 room=33 preflight did not mutate inventory
+CHECK OK server UnsafeMenu mode=3 button=0 room=33 native no-op preserved
+CHECK OK server ForwardingMenu mode=4 button=0 room=33 quick move allowed
+CHECK OK server ForwardingMenu mode=4 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server ForwardingMenu mode=4 button=1 room=4 quick move allowed
+CHECK OK server ForwardingMenu mode=4 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK server MixedMenu mode=5 button=0 room=33 no item-wide preflight
+CHECK OK server MixedMenu mode=5 button=0 room=33 preflight did not mutate inventory
+CHECK OK server AlteredMenu mode=6 button=0 room=33 no item-wide preflight
+CHECK OK server AlteredMenu mode=6 button=0 room=33 preflight did not mutate inventory
+CHECK OK server HelperMenu mode=7 button=0 room=33 quick move allowed
+CHECK OK server HelperMenu mode=7 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK server HelperMenu mode=7 button=1 room=4 quick move allowed
+CHECK OK server HelperMenu mode=7 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK Bogo repeat NBT 0 wrapped=false server=true
+CHECK OK Bogo repeat NBT 1 wrapped=false server=true
+CHECK OK Bogo repeat NBT 2 wrapped=false server=true
+CHECK OK Bogo repeat NBT 3 wrapped=false server=true
+CHECK OK Bogo repeat NBT 4 wrapped=false server=true
+CHECK OK server vanilla sort preserves slots and total 42
+CHECK OK server vanilla unlocked stacks actually sorted
+CHECK OK Bogo repeat NBT 0 wrapped=true server=true
+CHECK OK Bogo repeat NBT 1 wrapped=true server=true
+CHECK OK Bogo repeat NBT 2 wrapped=true server=true
+CHECK OK Bogo repeat NBT 3 wrapped=true server=true
+CHECK OK Bogo repeat NBT 4 wrapped=true server=true
+CHECK OK server wrapped sort preserves slots and total 42
+CHECK OK server wrapped unlocked stacks actually sorted
+CHECK OK Bogo hotbar swap protected
+CHECK OK new request advertises destination support
+CHECK OK legacy request source only 0
+CHECK OK legacy request source only 1
+CHECK OK server capability 0
+CHECK OK server capability 1
+CHECK OK server capability 3
+CHECK OK client CheckedMenu mode=8 button=0 room=33 quick move allowed
+CHECK OK client CheckedMenu mode=8 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client CheckedMenu mode=8 button=1 room=4 quick move allowed
+CHECK OK client CheckedMenu mode=8 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK client CheckedMenu mode=8 button=0 room=0 quick move allowed
+CHECK OK client CheckedMenu mode=8 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK client AutoStoreMenu mode=9 button=0 room=33 quick move allowed
+CHECK OK client AutoStoreMenu mode=9 button=0 room=33 lock=32 target=1 count=33 remainder=0
+CHECK OK client AutoStoreMenu mode=9 button=1 room=4 quick move allowed
+CHECK OK client AutoStoreMenu mode=9 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK client AutoStoreMenu mode=9 button=0 room=0 quick move allowed
+CHECK OK client AutoStoreMenu mode=9 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK client CallbackMenu mode=10 button=0 room=33 quick move allowed
+CHECK OK client CallbackMenu mode=10 button=0 room=33 native callback exactly once
+CHECK OK client CallbackMenu mode=10 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client CallbackMenu mode=10 button=1 room=4 quick move allowed
+CHECK OK client CallbackMenu mode=10 button=1 room=4 native callback exactly once
+CHECK OK client CallbackMenu mode=10 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK client CallbackMenu mode=10 button=0 room=0 quick move allowed
+CHECK OK client CallbackMenu mode=10 button=0 room=0 native callback exactly once
+CHECK OK client CallbackMenu mode=10 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK client UnsafeMenu mode=3 button=1 room=33 no item-wide preflight
+CHECK OK client UnsafeMenu mode=3 button=1 room=33 preflight did not mutate inventory
+CHECK OK client UnsafeMenu mode=3 button=1 room=33 native no-op preserved
+CHECK OK client MixedMenu mode=5 button=1 room=33 no item-wide preflight
+CHECK OK client MixedMenu mode=5 button=1 room=33 preflight did not mutate inventory
+CHECK OK client AlteredMenu mode=6 button=1 room=33 no item-wide preflight
+CHECK OK client AlteredMenu mode=6 button=1 room=33 preflight did not mutate inventory
+CHECK OK space free source 0
+CHECK OK space locked source 0
+CHECK OK space free source 1
+CHECK OK space locked source 1
+CHECK OK unpaired client passes unlocked transfer
+CHECK OK native collection guard present
+CHECK OK double click reaches native collection
+CHECK OK double click collects only unlocked matching stack
+CHECK OK client CallbackMenu mode=10 button=1 room=4 quick move allowed
+CHECK OK client CallbackMenu mode=10 button=1 room=4 native callback exactly once
+CHECK OK client CallbackMenu mode=10 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK locked source stays protected tier=0
+CHECK OK no scan QUICK_MOVE tier=0 paired=false
+CHECK OK no scan PICKUP_ALL tier=0 paired=false
+CHECK OK no scan QUICK_MOVE tier=0 paired=true
+CHECK OK no scan PICKUP_ALL tier=0 paired=true
+CHECK OK client CallbackMenu mode=10 button=1 room=4 quick move allowed
+CHECK OK client CallbackMenu mode=10 button=1 room=4 native callback exactly once
+CHECK OK client CallbackMenu mode=10 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK locked source stays protected tier=1
+CHECK OK no scan QUICK_MOVE tier=1 paired=false
+CHECK OK no scan PICKUP_ALL tier=1 paired=false
+CHECK OK no scan QUICK_MOVE tier=1 paired=true
+CHECK OK no scan PICKUP_ALL tier=1 paired=true
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 locked partial target protected
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 locked empty target protected
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=33 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=4 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=0 quick move allowed
+CHECK OK client ContainerUpgradeBus mode=0 button=0 room=0 lock=32 target=10 count=64 remainder=33
+CHECK OK client OtherMenu mode=1 button=0 room=33 quick move allowed
+CHECK OK client OtherMenu mode=1 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client OtherMenu mode=2 button=1 room=33 quick move allowed
+CHECK OK client OtherMenu mode=2 button=1 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client UnsafeMenu mode=3 button=0 room=33 no item-wide preflight
+CHECK OK client UnsafeMenu mode=3 button=0 room=33 preflight did not mutate inventory
+CHECK OK client UnsafeMenu mode=3 button=0 room=33 native no-op preserved
+CHECK OK client ForwardingMenu mode=4 button=0 room=33 quick move allowed
+CHECK OK client ForwardingMenu mode=4 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client ForwardingMenu mode=4 button=1 room=4 quick move allowed
+CHECK OK client ForwardingMenu mode=4 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK client MixedMenu mode=5 button=0 room=33 no item-wide preflight
+CHECK OK client MixedMenu mode=5 button=0 room=33 preflight did not mutate inventory
+CHECK OK client AlteredMenu mode=6 button=0 room=33 no item-wide preflight
+CHECK OK client AlteredMenu mode=6 button=0 room=33 preflight did not mutate inventory
+CHECK OK client HelperMenu mode=7 button=0 room=33 quick move allowed
+CHECK OK client HelperMenu mode=7 button=0 room=33 lock=32 target=10 count=33 remainder=0
+CHECK OK client HelperMenu mode=7 button=1 room=4 quick move allowed
+CHECK OK client HelperMenu mode=7 button=1 room=4 lock=32 target=10 count=64 remainder=29
+CHECK OK Bogo repeat NBT 0 wrapped=false server=false
+CHECK OK Bogo repeat NBT 1 wrapped=false server=false
+CHECK OK Bogo repeat NBT 2 wrapped=false server=false
+CHECK OK Bogo repeat NBT 3 wrapped=false server=false
+CHECK OK Bogo repeat NBT 4 wrapped=false server=false
+CHECK OK client vanilla sort preserves slots and total 42
+CHECK OK client vanilla unlocked stacks actually sorted
+CHECK OK Bogo repeat NBT 0 wrapped=true server=false
+CHECK OK Bogo repeat NBT 1 wrapped=true server=false
+CHECK OK Bogo repeat NBT 2 wrapped=true server=false
+CHECK OK Bogo repeat NBT 3 wrapped=true server=false
+CHECK OK Bogo repeat NBT 4 wrapped=true server=false
+CHECK OK client wrapped sort preserves slots and total 42
+CHECK OK client wrapped unlocked stacks actually sorted
+CHECK OK Bogo scoped native shortcut order
+CHECK OK Bogo local capability preserved
+CHECK OK Bogo server restores prior lock
+CHECK OK Bogo native mask alone keeps lock and moves free stacks
+CHECK OK single-end free hotbar pair
+CHECK OK single-end protected hotbar pair
+CHECK OK single-end protected shortcut source
+CHECK OK single-end scoped sort
+CHECK OK restore after failed send
+CHECK OK single-end strict mode
+CHECK OK unrelated space key does not block free swap
+CHECK OK Mouse Tweaks ordinary input
+CHECK OK Mouse Tweaks ignores marking gesture
+CHECK OK Mouse Tweaks resumes on release
+CHECK OK chest space+left press forward
+CHECK OK Bogo native shortcut sent
+CHECK OK chest forward moved 30
+CHECK OK chest source unlocked slots moved
+CHECK OK chest space+left press reverse
+CHECK OK Bogo native shortcut sent
+CHECK OK chest reverse remains 0
+CHECK OK open AE2S cell
+CHECK OK AE native press and release consumed 15
+CHECK OK AE stored 17/13 expected 17/13
+CHECK OK AE locks unchanged
+CHECK OK AE native press and release consumed 9
+CHECK OK AE stored 34/26 expected 34/26
+CHECK OK AE locks unchanged
+CHECK OK AE native press and release consumed 0
+CHECK OK AE stored 34/29 expected 34/29
+CHECK OK AE locks unchanged
+CHECK OK AE client synchronized
+CHECK OK real ME crafting terminal built
+CHECK OK powered access point range=16.0
+CHECK OK wireless open craft=true
+CHECK OK wireless HEI menu
+CHECK OK commit accepts locked source=false
+CHECK OK terminal auto-craft plan 2 without player takes
+CHECK OK terminal preview step=0
+CHECK OK terminal step=0 locked=2 free=0 grid=0 ME=0
+CHECK OK terminal preview step=1
+CHECK OK terminal step=1 locked=2 free=0 grid=2 ME=0
+CHECK OK terminal preview step=2
+CHECK OK terminal step=2 locked=2 free=1 grid=0 ME=0
+CHECK OK terminal preview step=3
+CHECK OK terminal step=3 locked=2 free=0 grid=2 ME=0
+CHECK OK terminal preview step=4
+CHECK OK terminal step=4 locked=2 free=0 grid=2 ME=0
+CHECK OK commit accepts locked source=true
+CHECK OK terminal preview step=5
+CHECK OK terminal step=5 locked=0 free=0 grid=2 ME=0
+CHECK OK terminal preview step=6
+CHECK OK terminal step=6 locked=2 free=4 grid=2 ME=0
+CHECK OK terminal preview step=7
+CHECK OK terminal step=7 locked=2 free=0 grid=2 ME=0
+CHECK OK terminal preview step=8
+CHECK OK terminal step=8 locked=2 free=0 grid=2 ME=0
+CHECK OK full bag grid refund to ME
+CHECK OK terminal preview step=9
+CHECK OK terminal step=9 locked=0 free=0 grid=2 ME=0
+CHECK OK ME network active
+CHECK OK commit accepts locked source=false
+CHECK OK terminal auto-craft plan 2 without player takes
+CHECK OK terminal preview step=0
+CHECK OK terminal step=0 locked=2 free=0 grid=0 ME=0
+CHECK OK terminal preview step=1
+CHECK OK terminal step=1 locked=2 free=0 grid=2 ME=0
+CHECK OK terminal preview step=2
+CHECK OK terminal step=2 locked=2 free=1 grid=0 ME=0
+CHECK OK terminal preview step=3
+CHECK OK terminal step=3 locked=2 free=0 grid=2 ME=0
+CHECK OK terminal preview step=4
+CHECK OK terminal step=4 locked=2 free=0 grid=2 ME=0
+CHECK OK commit accepts locked source=true
+CHECK OK terminal preview step=5
+CHECK OK terminal step=5 locked=0 free=0 grid=2 ME=0
+CHECK OK terminal preview step=6
+CHECK OK terminal step=6 locked=2 free=4 grid=2 ME=0
+CHECK OK terminal preview step=7
+CHECK OK terminal step=7 locked=2 free=0 grid=2 ME=0
+CHECK OK terminal preview step=8
+CHECK OK terminal step=8 locked=2 free=0 grid=2 ME=0
+CHECK OK full bag grid refund to ME
+CHECK OK terminal preview step=9
+CHECK OK terminal step=9 locked=0 free=0 grid=2 ME=0
+CHECK OK ME terminal Q and CtrlQ locked
+CHECK OK real crafting terminal GUI
+CHECK OK AE native press and release consumed 15
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 17/13 expected 17/13
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK recipe availability excludes locked stacks but includes ME
+CHECK OK ME recipe extraction preserves locked stacks
+CHECK OK ME recipe refund returns to origin
+CHECK OK AE native press and release consumed 9
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 34/26 expected 34/26
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK AE native press and release consumed 21
+CHECK OK real crafting terminal container
+CHECK OK crafting terminal stored 51/44 expected 51/44
+CHECK OK crafting terminal locked slots
+CHECK OK crafting terminal free slots transferred
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 1 passed to native handler
+CHECK OK ME remaining 51 free 0 expected 51/0
+CHECK OK ME protected partial stacks unchanged
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 0 passed to native handler
+CHECK OK ME remaining 47 free 64 expected 47/64
+CHECK OK ME protected partial stacks unchanged
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 1 passed to native handler
+CHECK OK ME remaining 0 free 111 expected 0/111
+CHECK OK ME protected partial stacks unchanged
+CHECK OK space right forward consumed true
+CHECK OK space right forward consumed false
+CHECK OK ME creative energy cells stored=96 unlocked=0 locked=33
+CHECK OK space does not bypass protected hotbar swap
+CHECK OK ME grid press button 0 passed to native handler
+CHECK OK ME creative energy cells stored=0 unlocked=96 locked=33
+CHECK OK ME grid client still locked 33
+CHECK OK Bogo allowed swap follows on server
+CHECK OK Bogo follow synchronized
+CHECK DONE failures=0
+
+soak
+F8 GUI closed
+OPTION PASS solo no second Bogo mirror on upgrade
+OPTION PASS solo Alt Tab F8
+F8 GUI mycraft.yuyears.neofavoriteitems.client.NeoFavoriteItemsConfigScreen
+OPTION PASS solo F8 opens settings
+OPTION PASS solo settings handler
+F8 GUI closed
+F8 GUI closed
+OPTION PASS solo Bauble mapping 0
+OPTION PASS solo Bauble mapping 1
+OPTION PASS solo Bauble mapping 2
+OPTION PASS solo Bauble mapping 3
+OPTION PASS solo Bauble mapping 4
+OPTION PASS solo Bauble mapping 5
+OPTION PASS solo Bauble mapping 6
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 0 actions=6
+OPTION PASS solo card 1 actual=1
+OPTION PASS solo card isolation 1
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 1 actions=6
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 0 actions=6
+OPTION PASS solo server page mask
+OPTION PASS solo selected empty
+OPTION PASS solo stale server mask excludes missing card
+OPTION PASS solo removed card releases page keeps socket
+OPTION PASS solo same page reinsert
+OPTION PASS solo handy off
+OPTION PASS solo handy on same menu
+OPTION PASS solo duplicate suspended
+OPTION PASS solo bag recovered
+OPTION PASS solo iron chest 3
+OPTION PASS solo manual marker only
+OPTION PASS solo guard without Tab
+OPTION PASS solo Tab with key patch
+OPTION PASS solo Tab release with key patch
+OPTION PASS solo deny number client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo allow number client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS solo follow stone to slot 9 bits=512
+OPTION PASS solo server follow stone
+OPTION PASS solo follow guards original item only
+OPTION PASS solo fixed mode
+OPTION PASS solo fixed swap client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS solo fixed lock stays on slot 0
+Q input event=1 afterGuard=0 selected=0 screen=null mode=0
+OPTION PASS solo Q action queue
+OPTION PASS solo deny Q and stack throw client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+Q input event=1 afterGuard=1 selected=0 screen=null mode=1
+OPTION PASS solo Q action queue
+OPTION PASS solo allow Q after number client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS solo rule RIGHT
+OPTION PASS solo rule PLACE
+OPTION PASS solo rule FOOD
+OPTION PASS solo rule DRAG
+OPTION PASS solo visual feedback
+OPTION PASS solo pitch
+OPTION PASS solo clip
+OPTION PASS solo color
+OPTION PASS solo offset 13,12
+OPTION PASS solo server rule changed
+OPTION PASS solo server rule restored
+OPTION PASS solo survival
+Q input event=1 afterGuard=0 selected=0 screen=null mode=0
+OPTION PASS solo Q action queue
+OPTION PASS solo survival deny Q client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo keepInventory gamerule
+OPTION PASS solo respawn lock
+OPTION PASS solo death retention client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo reload lock
+OPTION PASS solo reload items client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo CPU assembler accepts crafting pattern
+OPTION PASS solo CPU real crafting CPU
+OPTION PASS solo CPU real encoded pattern
+OPTION PASS solo CPU server lock
+OPTION PASS solo CPU two network inputs
+OPTION PASS solo CPU network plan
+OPTION PASS solo CPU job accepted null
+OPTION PASS solo CPU crafted output=1 remaining=0
+OPTION PASS solo CPU locked stack intact
+OPTION PASS solo CPU client lock intact
+FULLSOAK ticks=600 elapsed=30 heapMiB=2150 closed=3 retained=1
+FULLSOAK ticks=1200 elapsed=60 heapMiB=2154 closed=6 retained=1
+FULLSOAK ticks=1800 elapsed=90 heapMiB=2159 closed=9 retained=1
+FULLSOAK ticks=2400 elapsed=120 heapMiB=2163 closed=12 retained=1
+FULLSOAK ticks=3000 elapsed=150 heapMiB=2168 closed=15 retained=1
+FULLSOAK ticks=3600 elapsed=180 heapMiB=2172 closed=18 retained=1
+FULLSOAK ticks=4200 elapsed=210 heapMiB=2176 closed=21 retained=1
+FULLSOAK ticks=4800 elapsed=240 heapMiB=2178 closed=24 retained=1
+FULLSOAK ticks=5400 elapsed=270 heapMiB=2184 closed=27 retained=1
+FULLSOAK ticks=6000 elapsed=300 heapMiB=2186 closed=30 retained=1
+FULLSOAK ticks=6600 elapsed=330 heapMiB=2187 closed=33 retained=1
+FULLSOAK ticks=7200 elapsed=360 heapMiB=2187 closed=36 retained=1
+FULLSOAK ticks=7800 elapsed=390 heapMiB=2187 closed=39 retained=0
+FULLSOAK ticks=8400 elapsed=420 heapMiB=2187 closed=42 retained=0
+FULLSOAK ticks=9000 elapsed=450 heapMiB=2187 closed=45 retained=0
+FULLSOAK ticks=9600 elapsed=480 heapMiB=2187 closed=48 retained=0
+FULLSOAK ticks=10200 elapsed=510 heapMiB=2187 closed=51 retained=0
+FULLSOAK ticks=10800 elapsed=540 heapMiB=2187 closed=54 retained=0
+FULLSOAK ticks=11400 elapsed=570 heapMiB=2187 closed=57 retained=0
+FULLSOAK ticks=12000 elapsed=600 heapMiB=2187 closed=60 retained=0
+OPTION PASS solo retention and lock
+OPTION PASS solo post soak counts client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION DONE solo failures=0
+
+A1
+OPTION PASS A1 paired
+OPTION PASS A1 server creative
+OPTION PASS A1 isolated bits=8
+OPTION PASS A1 paired throw guard
+OPTION PASS A1 protected count
+OPTION PASS A1 two players present
+OPTION DONE A1 failures=0
+
+B1
+OPTION PASS B1 paired
+OPTION PASS B1 server creative
+OPTION PASS B1 isolated bits=64
+OPTION PASS B1 paired throw guard
+OPTION PASS B1 protected count
+OPTION PASS B1 two players present
+OPTION DONE B1 failures=0
+
+wire
+CHECK OK assembler accepts crafting pattern
+CHECK OK real crafting CPU
+CHECK OK real encoded pattern
+CHECK OK server lock
+CHECK OK two network inputs
+CHECK OK powered access point range=16.0
+CHECK OK wireless open craft=true
+CHECK OK wireless menu
+CHECK OK HEI detector rail plus enabled
+CHECK OK confirm menu class ae2.container.implementations.ContainerCraftConfirm
+CHECK OK CPU plan from HEI
+CHECK OK CPU returned plate to wireless grid center=1xtile.pressurePlateStone@0 ME stone=0
+CHECK OK locked stack intact
+CHECK OK client lock intact
+CHECK DONE

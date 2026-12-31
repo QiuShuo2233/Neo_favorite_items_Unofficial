@@ -1,0 +1,28 @@
+JAR SHA-256 e6bca0556c1d51c327fdb34983ba841ebfc5b28fc3f72b57110948beb5ff44d9
+OPTION PASS solo z offset 7 13 12
+OPTION PASS solo render size
+OPTION PASS solo break throw
+OPTION PASS solo break throw reset
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo card 1 actual=1
+OPTION PASS solo card isolation 1
+OPTION PASS solo bag menu 3
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo selected empty
+OPTION FAIL solo removed card releases page keeps socket
+OPTION PASS solo same page reinsert
+OPTION PASS solo handy off
+OPTION FAIL solo handy on same menu
+OPTION PASS solo duplicate suspended
+OPTION FAIL solo bag recovered
+OPTION PASS solo server five
+OPTION PASS solo server restored
+OPTION PASS solo iron chest 3
+OPTION PASS solo tombstone detected
+OPTION PASS solo grave contents 7
+OPTION PASS solo no duplicate after respawn
+OPTION DONE solo failures=3

@@ -1,0 +1,172 @@
+JAR SHA-256 9e0f3ab03588d6fa1703c4eba4ae3e008508df8fc697c83111b9941566e41f58
+Random overflow, logic.sound_id, 防护强度, 详细拦截日志, 仅客户端批量操作, rotation, scale, server.prevent_click, server.prevent_drag, nfi14.bogo
+
+solo
+NFI hooks | applied=8 pending=1 absent=27 failed=0 coreDegraded=false
+PASS solo mode
+PASS solo legacy extreme migration
+PASS solo tier controls 0
+PASS solo tier extract reload 0
+PASS solo tier controls 1
+PASS solo tier extract reload 1
+PASS solo tier controls 0
+PASS solo tier extract reload 0
+PASS solo strict routing true
+PASS solo strict routing false
+PASS solo trace reload true
+PASS solo trace reload false
+PASS solo scale live size=16 angle=0.0
+PASS solo scale reload size=16 angle=0.0
+PASS solo overflow live size=32 angle=0.0
+PASS solo overflow reload size=32 angle=0.0
+PASS solo rotation live size=32 angle=45.0
+PASS solo rotation reload size=32 angle=45.0
+PASS solo scale live size=12 angle=45.0
+PASS solo scale reload size=12 angle=45.0
+PASS solo rotation live size=12 angle=-30.0
+PASS solo rotation reload size=12 angle=-30.0
+PASS solo overflow live size=12 angle=-30.0
+PASS solo overflow reload size=12 angle=-30.0
+PASS solo visual reset size=8 angle=0.0
+PASS solo logic.sound_id reload minecraft:block.note.harp
+PASS solo logic.sound_id locked minecraft:block.note.harp
+PASS solo logic.sound_id unlocked minecraft:block.note.harp
+PASS solo logic.sound_id reload minecraft:entity.experience_orb.pickup
+PASS solo logic.sound_id locked minecraft:entity.experience_orb.pickup
+PASS solo logic.sound_id unlocked minecraft:entity.experience_orb.pickup
+PASS solo nfi14.bogo reload true
+PASS solo nfi14.bogo reload false
+PASS solo slot allow global deny
+PASS solo slot deny independent shift
+PASS solo slot inherit global allow
+PASS solo inherit global reset
+PASS solo server admin
+PASS solo server.prevent_click click true
+PASS solo server.prevent_drag click false
+PASS solo server admin
+PASS solo server.prevent_click drag false
+PASS solo server.prevent_drag drag true
+PASS solo server admin
+PASS solo server.prevent_click off false
+PASS solo server.prevent_drag off false
+PASS solo server admin
+PASS solo server.prevent_click reset true
+PASS solo server.prevent_drag reset true
+PASS solo server.prevent_click reload true
+PASS solo server.prevent_drag reload true
+DONE solo failures=0
+
+only
+NFI hooks | applied=8 pending=1 absent=27 failed=0 coreDegraded=false
+PASS only mode
+PASS only legacy extreme migration
+PASS only tier controls 0
+PASS only tier extract reload 0
+PASS only tier controls 1
+PASS only tier extract reload 1
+PASS only tier controls 0
+PASS only tier extract reload 0
+PASS only strict routing true
+PASS only strict routing false
+PASS only trace reload true
+PASS only trace reload false
+PASS only scale live size=16 angle=0.0
+PASS only scale reload size=16 angle=0.0
+PASS only overflow live size=32 angle=0.0
+PASS only overflow reload size=32 angle=0.0
+PASS only rotation live size=32 angle=45.0
+PASS only rotation reload size=32 angle=45.0
+PASS only scale live size=12 angle=45.0
+PASS only scale reload size=12 angle=45.0
+PASS only rotation live size=12 angle=-30.0
+PASS only rotation reload size=12 angle=-30.0
+PASS only overflow live size=12 angle=-30.0
+PASS only overflow reload size=12 angle=-30.0
+PASS only visual reset size=8 angle=0.0
+PASS only logic.sound_id reload minecraft:block.note.harp
+PASS only logic.sound_id locked minecraft:block.note.harp
+PASS only logic.sound_id unlocked minecraft:block.note.harp
+PASS only logic.sound_id reload minecraft:entity.experience_orb.pickup
+PASS only logic.sound_id locked minecraft:entity.experience_orb.pickup
+PASS only logic.sound_id unlocked minecraft:entity.experience_orb.pickup
+PASS only nfi14.bogo reload true
+PASS only nfi14.bogo reload false
+PASS only slot allow global deny
+PASS only slot deny independent shift
+PASS only slot inherit global allow
+PASS only inherit global reset
+PASS only unpaired no admin
+DONE only failures=0
+
+remote
+NFI hooks | applied=8 pending=1 absent=27 failed=0 coreDegraded=false
+PASS remote mode
+PASS remote legacy extreme migration
+PASS remote tier controls 0
+PASS remote tier extract reload 0
+PASS remote tier controls 1
+PASS remote tier extract reload 1
+PASS remote tier controls 0
+PASS remote tier extract reload 0
+PASS remote strict routing true
+PASS remote strict routing false
+PASS remote trace reload true
+PASS remote trace reload false
+PASS remote scale live size=16 angle=0.0
+PASS remote scale reload size=16 angle=0.0
+PASS remote overflow live size=32 angle=0.0
+PASS remote overflow reload size=32 angle=0.0
+PASS remote rotation live size=32 angle=45.0
+PASS remote rotation reload size=32 angle=45.0
+PASS remote scale live size=12 angle=45.0
+PASS remote scale reload size=12 angle=45.0
+PASS remote rotation live size=12 angle=-30.0
+PASS remote rotation reload size=12 angle=-30.0
+PASS remote overflow live size=12 angle=-30.0
+PASS remote overflow reload size=12 angle=-30.0
+PASS remote visual reset size=8 angle=0.0
+PASS remote logic.sound_id reload minecraft:block.note.harp
+PASS remote logic.sound_id locked minecraft:block.note.harp
+PASS remote logic.sound_id unlocked minecraft:block.note.harp
+PASS remote logic.sound_id reload minecraft:entity.experience_orb.pickup
+PASS remote logic.sound_id locked minecraft:entity.experience_orb.pickup
+PASS remote logic.sound_id unlocked minecraft:entity.experience_orb.pickup
+PASS remote nfi14.bogo reload true
+PASS remote nfi14.bogo reload false
+PASS remote slot allow global deny
+PASS remote slot deny independent shift
+PASS remote slot inherit global allow
+PASS remote inherit global reset
+PASS remote server admin
+PASS remote server.prevent_click click true
+PASS remote server.prevent_drag click false
+PASS remote mandatory click
+PASS remote server admin
+PASS remote server.prevent_click drag false
+PASS remote server.prevent_drag drag true
+PASS remote mandatory drag
+PASS remote server admin
+PASS remote server.prevent_click off false
+PASS remote server.prevent_drag off false
+PASS remote mandatory off
+PASS remote server admin
+PASS remote server.prevent_click reset true
+PASS remote server.prevent_drag reset true
+PASS remote mandatory reset
+PASS remote server.prevent_click reload true
+PASS remote server.prevent_drag reload true
+PASS remote mandatory reload
+PASS remote remote preferences saved
+PASS remote disconnect clears server rules
+PASS remote fresh world no remote restrictions
+PASS remote fresh world isolated settings
+PASS remote remote settings preserved
+DONE remote failures=0
+
+remote-server
+NFI hooks | applied=7 pending=2 absent=27 failed=0 coreDegraded=false
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 9/9
+PASS mask=0 click=false drag=false recipe=-1 count=8
+PASS mask=1 click=true drag=false recipe=-1 count=8
+PASS mask=2 click=false drag=true recipe=-1 count=8
+PASS mask=3 click=true drag=true recipe=-1 count=8

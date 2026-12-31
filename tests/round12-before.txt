@@ -1,0 +1,6 @@
+JAR SHA-256 179c5bc11054a6cac23e6ede2f9dc5155b310bcedb3bef8f3d5217a17daa69c6
+OPTION PASS solo persist false
+OPTION PASS solo client edit
+OPTION PASS solo persist true
+OPTION FAIL solo reenable live=3 disk=1
+OPTION DONE solo failures=1

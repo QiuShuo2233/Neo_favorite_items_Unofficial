@@ -1,0 +1,55 @@
+JAR SHA-256 bf65dbefc68ce7c25cecb9b7265d54d76012365cf871266988c57eb38f837a7f
+BENCH legacy-mirror=true sync=true
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+BENCH tab=true mirror=true own=true q=false clickBlocked=false
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+BENCH wear slot=0 damage=0
+BENCH wear slot=36 damage=0
+BENCH idle-sync ns=57
+BENCH player ns=451
+BENCH large ns=779
+BENCH creative ns=1291
+BENCH unchanged-writes=12
+BENCH AE ns=629
+BENCH DONE
+
+Repeat five groups, 5000 menu scans per sample
+BENCH legacy-mirror=true sync=true
+CHECK OK old mirror active
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+BENCH tab=true mirror=true own=true q=false clickBlocked=false
+CHECK OK old Tab still blocked
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK vanilla damage 0
+BENCH wear slot=0 damage=0
+CHECK OK vanilla damage 36
+BENCH wear slot=36 damage=0
+BENCH idle-sync ns=52
+CHECK OK 100000 unchanged syncs
+BENCH idle-revisions=0
+BENCH player ns=230
+BENCH player ns=243
+BENCH player ns=233
+BENCH player ns=243
+BENCH player ns=237
+BENCH large ns=585
+BENCH large ns=633
+BENCH large ns=606
+BENCH large ns=606
+BENCH large ns=617
+BENCH creative ns=1039
+BENCH creative ns=1040
+BENCH creative ns=1019
+BENCH creative ns=1062
+BENCH creative ns=1069
+CHECK OK unchanged preferences writes
+BENCH unchanged-writes=12
+CHECK OK real ME crafting terminal built
+CHECK OK AE menu
+BENCH AE ns=549
+BENCH AE ns=577
+BENCH AE ns=565
+BENCH AE ns=541
+BENCH AE ns=567
+CHECK OK 100 toggles
+BENCH DONE

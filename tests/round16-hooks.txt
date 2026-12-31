@@ -1,0 +1,249 @@
+JAR SHA-256 d0c3af0b391b1b8626ff27e4e05844ea17a970171459fc38537f17777e3a11a1
+
+AE
+NFI hooks | applied=31 pending=2 absent=8 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 10/10
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.inventory.Slot APPLIED 4/4
+CORE net.minecraft.client.multiplayer.PlayerControllerMP APPLIED 2/2
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative APPLIED 1/1
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+MOD mezz.jei.transfer.BasicRecipeTransferHandler APPLIED 1/1
+MOD mezz.jei.transfer.PlayerRecipeTransferHandler APPLIED 1/1
+MOD ae2.container.me.items.ContainerCraftingTerm APPLIED 1/1
+MOD ae2.integration.modules.hei.CraftingRecipeTransferHandler APPLIED 2/2
+MOD ae2.core.network.serverbound.FillCraftingGridFromRecipePacket APPLIED 3/3
+MOD ae2.integration.modules.hei.StandardRecipeTransferHandler APPLIED 2/2
+MOD ae2.integration.modules.itemlists.transfer.RecipeTransferSources APPLIED 1/1
+MOD mezz.jei.transfer.BasicRecipeTransferHandlerServer APPLIED 1/1
+MOD ae2.util.inv.PlayerInternalInventory APPLIED 1/1
+MOD ae2.api.inventories.InternalInventory APPLIED 2/2
+MOD ae2.container.AEBaseContainer APPLIED 2/2
+MOD ae2.client.gui.AEBaseGui APPLIED 1/1
+MOD appeng.container.AEBaseContainer APPLIED 1/1
+MOD appeng.client.gui.AEBaseGui PENDING
+MOD net.blay09.mods.farmingforblockheads.container.ContainerMarket PENDING
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities APPLIED 1/1
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag APPLIED 1/1
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities APPLIED 1/1
+MOD com.cleanroommc.bogosorter.ShortcutHandler APPLIED 3/3
+MOD com.cleanroommc.bogosorter.common.HotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler APPLIED 1/1
+MOD yalter.mousetweaks.Main APPLIED 1/1
+MOD vazkii.quark.base.handler.SortingHandler ABSENT
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff ABSENT
+MOD vazkii.quark.management.feature.FToSwitchItems ABSENT
+MOD vazkii.quark.base.network.message.MessageChangeHotbar ABSENT
+MOD invtweaks.InvTweaksHandlerSorting ABSENT
+MOD invtweaks.container.DirectContainerManager ABSENT
+MOD invtweaks.container.MirroredContainerManager ABSENT
+
+Solo
+NFI hooks | applied=28 pending=5 absent=8 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 10/10
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.inventory.Slot APPLIED 4/4
+CORE net.minecraft.client.multiplayer.PlayerControllerMP APPLIED 2/2
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative APPLIED 1/1
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+MOD mezz.jei.transfer.BasicRecipeTransferHandler APPLIED 1/1
+MOD mezz.jei.transfer.PlayerRecipeTransferHandler APPLIED 1/1
+MOD ae2.container.me.items.ContainerCraftingTerm APPLIED 1/1
+MOD ae2.integration.modules.hei.CraftingRecipeTransferHandler APPLIED 2/2
+MOD ae2.core.network.serverbound.FillCraftingGridFromRecipePacket APPLIED 3/3
+MOD ae2.integration.modules.hei.StandardRecipeTransferHandler APPLIED 2/2
+MOD ae2.integration.modules.itemlists.transfer.RecipeTransferSources PENDING
+MOD mezz.jei.transfer.BasicRecipeTransferHandlerServer APPLIED 1/1
+MOD ae2.util.inv.PlayerInternalInventory PENDING
+MOD ae2.api.inventories.InternalInventory APPLIED 2/2
+MOD ae2.container.AEBaseContainer APPLIED 2/2
+MOD ae2.client.gui.AEBaseGui APPLIED 1/1
+MOD appeng.container.AEBaseContainer APPLIED 1/1
+MOD appeng.client.gui.AEBaseGui PENDING
+MOD net.blay09.mods.farmingforblockheads.container.ContainerMarket PENDING
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities APPLIED 1/1
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag APPLIED 1/1
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities APPLIED 1/1
+MOD com.cleanroommc.bogosorter.ShortcutHandler PENDING
+MOD com.cleanroommc.bogosorter.common.HotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler APPLIED 1/1
+MOD yalter.mousetweaks.Main APPLIED 1/1
+MOD vazkii.quark.base.handler.SortingHandler ABSENT
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff ABSENT
+MOD vazkii.quark.management.feature.FToSwitchItems ABSENT
+MOD vazkii.quark.base.network.message.MessageChangeHotbar ABSENT
+MOD invtweaks.InvTweaksHandlerSorting ABSENT
+MOD invtweaks.container.DirectContainerManager ABSENT
+MOD invtweaks.container.MirroredContainerManager ABSENT
+
+A1
+NFI hooks | applied=27 pending=6 absent=8 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 10/10
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.inventory.Slot APPLIED 4/4
+CORE net.minecraft.client.multiplayer.PlayerControllerMP APPLIED 2/2
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative APPLIED 1/1
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+MOD mezz.jei.transfer.BasicRecipeTransferHandler APPLIED 1/1
+MOD mezz.jei.transfer.PlayerRecipeTransferHandler APPLIED 1/1
+MOD ae2.container.me.items.ContainerCraftingTerm APPLIED 1/1
+MOD ae2.integration.modules.hei.CraftingRecipeTransferHandler APPLIED 2/2
+MOD ae2.core.network.serverbound.FillCraftingGridFromRecipePacket APPLIED 3/3
+MOD ae2.integration.modules.hei.StandardRecipeTransferHandler APPLIED 2/2
+MOD ae2.integration.modules.itemlists.transfer.RecipeTransferSources PENDING
+MOD mezz.jei.transfer.BasicRecipeTransferHandlerServer PENDING
+MOD ae2.util.inv.PlayerInternalInventory PENDING
+MOD ae2.api.inventories.InternalInventory APPLIED 2/2
+MOD ae2.container.AEBaseContainer APPLIED 2/2
+MOD ae2.client.gui.AEBaseGui APPLIED 1/1
+MOD appeng.container.AEBaseContainer APPLIED 1/1
+MOD appeng.client.gui.AEBaseGui PENDING
+MOD net.blay09.mods.farmingforblockheads.container.ContainerMarket PENDING
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities APPLIED 1/1
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag APPLIED 1/1
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities APPLIED 1/1
+MOD com.cleanroommc.bogosorter.ShortcutHandler PENDING
+MOD com.cleanroommc.bogosorter.common.HotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler APPLIED 1/1
+MOD yalter.mousetweaks.Main APPLIED 1/1
+MOD vazkii.quark.base.handler.SortingHandler ABSENT
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff ABSENT
+MOD vazkii.quark.management.feature.FToSwitchItems ABSENT
+MOD vazkii.quark.base.network.message.MessageChangeHotbar ABSENT
+MOD invtweaks.InvTweaksHandlerSorting ABSENT
+MOD invtweaks.container.DirectContainerManager ABSENT
+MOD invtweaks.container.MirroredContainerManager ABSENT
+
+B1
+NFI hooks | applied=27 pending=6 absent=8 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 10/10
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.inventory.Slot APPLIED 4/4
+CORE net.minecraft.client.multiplayer.PlayerControllerMP APPLIED 2/2
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative APPLIED 1/1
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+MOD mezz.jei.transfer.BasicRecipeTransferHandler APPLIED 1/1
+MOD mezz.jei.transfer.PlayerRecipeTransferHandler APPLIED 1/1
+MOD ae2.container.me.items.ContainerCraftingTerm APPLIED 1/1
+MOD ae2.integration.modules.hei.CraftingRecipeTransferHandler APPLIED 2/2
+MOD ae2.core.network.serverbound.FillCraftingGridFromRecipePacket APPLIED 3/3
+MOD ae2.integration.modules.hei.StandardRecipeTransferHandler APPLIED 2/2
+MOD ae2.integration.modules.itemlists.transfer.RecipeTransferSources PENDING
+MOD mezz.jei.transfer.BasicRecipeTransferHandlerServer PENDING
+MOD ae2.util.inv.PlayerInternalInventory PENDING
+MOD ae2.api.inventories.InternalInventory APPLIED 2/2
+MOD ae2.container.AEBaseContainer APPLIED 2/2
+MOD ae2.client.gui.AEBaseGui APPLIED 1/1
+MOD appeng.container.AEBaseContainer APPLIED 1/1
+MOD appeng.client.gui.AEBaseGui PENDING
+MOD net.blay09.mods.farmingforblockheads.container.ContainerMarket PENDING
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities APPLIED 1/1
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag APPLIED 1/1
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities APPLIED 1/1
+MOD com.cleanroommc.bogosorter.ShortcutHandler PENDING
+MOD com.cleanroommc.bogosorter.common.HotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler APPLIED 1/1
+MOD yalter.mousetweaks.Main APPLIED 1/1
+MOD vazkii.quark.base.handler.SortingHandler ABSENT
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff ABSENT
+MOD vazkii.quark.management.feature.FToSwitchItems ABSENT
+MOD vazkii.quark.base.network.message.MessageChangeHotbar ABSENT
+MOD invtweaks.InvTweaksHandlerSorting ABSENT
+MOD invtweaks.container.DirectContainerManager ABSENT
+MOD invtweaks.container.MirroredContainerManager ABSENT
+
+Server
+NFI hooks | applied=16 pending=16 absent=9 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 9/9
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.inventory.Slot APPLIED 4/4
+CORE net.minecraft.client.multiplayer.PlayerControllerMP PENDING
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative PENDING
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+MOD mezz.jei.transfer.BasicRecipeTransferHandler PENDING
+MOD mezz.jei.transfer.PlayerRecipeTransferHandler PENDING
+MOD ae2.container.me.items.ContainerCraftingTerm APPLIED 1/1
+MOD ae2.integration.modules.hei.CraftingRecipeTransferHandler PENDING
+MOD ae2.core.network.serverbound.FillCraftingGridFromRecipePacket APPLIED 3/3
+MOD ae2.integration.modules.hei.StandardRecipeTransferHandler PENDING
+MOD ae2.integration.modules.itemlists.transfer.RecipeTransferSources PENDING
+MOD mezz.jei.transfer.BasicRecipeTransferHandlerServer PENDING
+MOD ae2.util.inv.PlayerInternalInventory PENDING
+MOD ae2.api.inventories.InternalInventory APPLIED 2/2
+MOD ae2.container.AEBaseContainer APPLIED 2/2
+MOD ae2.client.gui.AEBaseGui PENDING
+MOD appeng.container.AEBaseContainer APPLIED 1/1
+MOD appeng.client.gui.AEBaseGui PENDING
+MOD net.blay09.mods.farmingforblockheads.container.ContainerMarket PENDING
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities APPLIED 1/1
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag APPLIED 1/1
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities PENDING
+MOD com.cleanroommc.bogosorter.ShortcutHandler PENDING
+MOD com.cleanroommc.bogosorter.common.HotbarSwap PENDING
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler PENDING
+MOD yalter.mousetweaks.Main ABSENT
+MOD vazkii.quark.base.handler.SortingHandler ABSENT
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff ABSENT
+MOD vazkii.quark.management.feature.FToSwitchItems ABSENT
+MOD vazkii.quark.base.network.message.MessageChangeHotbar ABSENT
+MOD invtweaks.InvTweaksHandlerSorting ABSENT
+MOD invtweaks.container.DirectContainerManager ABSENT
+MOD invtweaks.container.MirroredContainerManager ABSENT
+
+Client JARs omitted on test server
+Actinium-beta-0.1.1.jar
+CustomLoadingScreen-1.12.2-1.5.9.jar
+CustomSkinLoader_Forge-14.11.jar
+IGIExtended-1.12.2-1.0.jar
+InGameInfoXML-1.12.2-2.8.2.94-universal.jar
+ItemBorders-1.12.2-forge-1.2.0.jar
+LegendaryTooltips-1.12.2-1.1.11.jar
+Lumenized-1.0.4.jar
+PickUpNotifier-v1.1.5-1.12.2.jar
+ServerPropertiesLAN-2.65.jar
+[MC-1.12.2] Key Binding Patch v1.3.3.3 - 2024-12-1.jar
+celeritasextra-0.9.3.jar
+classicbar-0.5.3.jar
+fancymenu_forge_2.14.7_MC_1.12-1.12.2.jar
+ingameime-1.0.3.jar
+jecharacters-1.12.0-3.7.5-srg.jar
+journeymap-forge-1.12.2-6.0.12.jar
+keyboard-wizard-community-edition-forge-1.12.2-1.1.1.jar
+moreoverlays-1.15.1-mc1.12.2.jar
+mousetweaks-1.12.2-3.2.1.jar
+neofontrender-0.8.1-full.jar
+neofontrender-ui-enhancements-0.8.10.jar
+scalingguis-1.12.2-1.0.3.1.jar
+shutupmodelloader-1.12.2-1.0.0.jar
+soundreloader-1.2-1.12.2.jar
+torohealth-1.12.2-11.jar

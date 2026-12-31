@@ -1,0 +1,16 @@
+Round 8 SHA-256 44579f9bfa567e25e563d8d2d480dec649bf2ffe9b648eb728bf17f709f90a6a
+AE2S 1.1.3 / HEI 4.38.1 / integrated server / stone pressure plate
+CHECK OK real ME crafting terminal built
+CHECK OK ME network active
+CHECK OK real crafting terminal GUI
+PROBE BEFORE serverLocked=true craftDenied=true slot1=2 free=0 grid=0 ME=0
+PRESSURE 0 handler=ae2.integration.modules.hei.CraftingRecipeTransferHandler enabled=true
+AE_PROBE ae2.integration.modules.itemlists.CraftingHelper.performTransfer
+AE_PROBE ae2.integration.modules.itemlists.CraftingHelper.performTransfer
+AE_PROBE ae2.core.network.serverbound.FillCraftingGridFromRecipePacket.handleServer
+AE_PROBE ae2.core.network.serverbound.FillCraftingGridFromRecipePacket.planTransfer
+AE_PROBE ae2.core.network.serverbound.FillCraftingGridFromRecipePacket.growIngredientFromPlayerPlan
+AE_PROBE ae2.core.network.serverbound.FillCraftingGridFromRecipePacket.growIngredientFromPlayerPlan
+AE_PROBE ae2.core.network.serverbound.FillCraftingGridFromRecipePacket.canApplyPlayerTakes
+AE_PROBE ae2.core.network.serverbound.FillCraftingGridFromRecipePacket.applyPlayerTakes
+PROBE AFTER serverLocked=true craftDenied=true slot1=0 free=0 grid=2 ME=0

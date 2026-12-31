@@ -1,0 +1,110 @@
+blendf2
+NFI hooks | applied=14 pending=3 absent=17 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 8/8
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.item.ItemStack APPLIED 2/2
+CORE net.minecraft.client.multiplayer.PlayerControllerMP APPLIED 2/2
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative APPLIED 1/1
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+CORE net.minecraftforge.energy.EnergyStorage PENDING
+CORE net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack PENDING
+MOD ae2.util.inv.PlayerInternalInventory ABSENT
+MOD ae2.api.inventories.InternalInventory ABSENT
+MOD ae2.container.AEBaseContainer ABSENT
+MOD ae2.client.gui.AEBaseGui ABSENT
+MOD appeng.container.AEBaseContainer ABSENT
+MOD appeng.client.gui.AEBaseGui ABSENT
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities ABSENT
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag ABSENT
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities ABSENT
+MOD com.cleanroommc.bogosorter.ShortcutHandler ABSENT
+MOD com.cleanroommc.bogosorter.common.HotbarSwap ABSENT
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler ABSENT
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap ABSENT
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler ABSENT
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler ABSENT
+MOD yalter.mousetweaks.Main ABSENT
+MOD vazkii.quark.base.handler.SortingHandler APPLIED 1/1
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff PENDING
+MOD vazkii.quark.management.feature.FToSwitchItems APPLIED 1/1
+MOD vazkii.quark.base.network.message.MessageChangeHotbar APPLIED 1/1
+MOD invtweaks.InvTweaksHandlerSorting APPLIED 1/1
+MOD invtweaks.container.DirectContainerManager APPLIED 3/3
+MOD invtweaks.container.MirroredContainerManager APPLIED 3/3
+
+blendnova
+NFI hooks | applied=19 pending=2 absent=13 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 8/8
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.item.ItemStack APPLIED 2/2
+CORE net.minecraft.client.multiplayer.PlayerControllerMP APPLIED 2/2
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative APPLIED 1/1
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+CORE net.minecraftforge.energy.EnergyStorage PENDING
+CORE net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack PENDING
+MOD ae2.util.inv.PlayerInternalInventory APPLIED 1/1
+MOD ae2.api.inventories.InternalInventory APPLIED 2/2
+MOD ae2.container.AEBaseContainer APPLIED 2/2
+MOD ae2.client.gui.AEBaseGui APPLIED 1/1
+MOD appeng.container.AEBaseContainer ABSENT
+MOD appeng.client.gui.AEBaseGui ABSENT
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities ABSENT
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag ABSENT
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities ABSENT
+MOD com.cleanroommc.bogosorter.ShortcutHandler APPLIED 3/3
+MOD com.cleanroommc.bogosorter.common.HotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler APPLIED 1/1
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler APPLIED 1/1
+MOD yalter.mousetweaks.Main APPLIED 1/1
+MOD vazkii.quark.base.handler.SortingHandler ABSENT
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff ABSENT
+MOD vazkii.quark.management.feature.FToSwitchItems ABSENT
+MOD vazkii.quark.base.network.message.MessageChangeHotbar ABSENT
+MOD invtweaks.InvTweaksHandlerSorting ABSENT
+MOD invtweaks.container.DirectContainerManager ABSENT
+MOD invtweaks.container.MirroredContainerManager ABSENT
+
+blendlegacy
+NFI hooks | applied=12 pending=3 absent=19 failed=0 coreDegraded=false
+CORE net.minecraft.entity.item.EntityItem APPLIED 1/1
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 8/8
+CORE net.minecraft.inventory.Container APPLIED 2/2
+CORE net.minecraft.item.ItemStack APPLIED 2/2
+CORE net.minecraft.client.multiplayer.PlayerControllerMP APPLIED 2/2
+CORE net.minecraft.client.gui.inventory.GuiContainerCreative APPLIED 1/1
+CORE net.minecraft.network.NetHandlerPlayServer APPLIED 4/4
+CORE net.minecraftforge.items.wrapper.InvWrapper APPLIED 3/3
+CORE net.minecraftforge.energy.EnergyStorage PENDING
+CORE net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack PENDING
+MOD ae2.util.inv.PlayerInternalInventory PENDING
+MOD ae2.api.inventories.InternalInventory APPLIED 2/2
+MOD ae2.container.AEBaseContainer APPLIED 2/2
+MOD ae2.client.gui.AEBaseGui APPLIED 1/1
+MOD appeng.container.AEBaseContainer ABSENT
+MOD appeng.client.gui.AEBaseGui ABSENT
+MOD forestry.storage.PickupHandlerStorage ABSENT
+MOD fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities ABSENT
+MOD fi.dy.masa.enderutilities.item.ItemHandyBag ABSENT
+MOD fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities ABSENT
+MOD com.cleanroommc.bogosorter.ShortcutHandler ABSENT
+MOD com.cleanroommc.bogosorter.common.HotbarSwap ABSENT
+MOD com.cleanroommc.bogosorter.common.network.NetworkHandler ABSENT
+MOD com.cleanroommc.bogosorter.common.network.CHotbarSwap ABSENT
+MOD com.cleanroommc.bogosorter.common.refill.RefillHandler ABSENT
+MOD com.cleanroommc.bogosorter.common.sort.SortHandler ABSENT
+MOD yalter.mousetweaks.Main APPLIED 1/1
+MOD vazkii.quark.base.handler.SortingHandler ABSENT
+MOD vazkii.quark.base.handler.DropoffHandler$Dropoff ABSENT
+MOD vazkii.quark.management.feature.FToSwitchItems ABSENT
+MOD vazkii.quark.base.network.message.MessageChangeHotbar ABSENT
+MOD invtweaks.InvTweaksHandlerSorting ABSENT
+MOD invtweaks.container.DirectContainerManager ABSENT
+MOD invtweaks.container.MirroredContainerManager ABSENT

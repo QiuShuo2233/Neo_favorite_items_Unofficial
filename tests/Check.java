@@ -84,12 +84,12 @@ public class Check {
             }
         }
         ItemStack tool=new ItemStack(net.minecraft.item.Item.func_111206_d("minecraft:iron_pickaxe"));
-        inv.func_70299_a(0,tool);use.tick(new TickEvent.PlayerTickEvent(TickEvent.Phase.START,p));
+        inv.func_70299_a(0,tool);
         for(int value:new int[]{2,1}){
-            policy.change(0,Policy.Action.DATA,value);policy.change(0,Policy.Action.DURABILITY,value);
+            policy.change(0,Policy.Action.RESERVED_20,value);
             tool.func_77982_d(new net.minecraft.nbt.NBTTagCompound());
             tool.func_96631_a(1,new Random(1),p);
-            verify(tool.func_77942_o()==(value==1)&&tool.func_77952_i()==(value==1?1:0),"NBT and wear "+value);
+            verify(tool.func_77942_o()&&tool.func_77952_i()==(value==1?2:1),"NBT and wear "+value);
         }
     }
     void pickup(Minecraft m)throws Exception{
@@ -101,7 +101,7 @@ public class Check {
             Policy saved=f.policy;
             try{
                 f.policy=new Policy();f.policy.from(saved);
-                for(int tier=0;tier<3;tier++){
+                for(int tier=0;tier<2;tier++){
                     f.policy.tier=tier;
                     for(int i=0;i<41;i++)inv.func_70299_a(i,ItemStack.field_190927_a);
                     inv.field_70461_c=0;
@@ -364,9 +364,10 @@ public class Check {
                     if(t==148){
                         shot(m,"policy");help(m,"policy");
                         Policy draft=(Policy)field(ui.getClass(),"protection").get(ui);
+                        verify(draft.tier==0,"compatibility default");
+                        ui.mouseClicked(355.0,96,1);verify(draft.tier==1,"right wraps");
                         ui.mouseClicked(355.0,96,1);verify(draft.tier==0,"right previous");
-                        ui.mouseClicked(355.0,96,1);verify(draft.tier==2,"right wraps");
-                        ui.mouseClicked(355.0,96,0);ui.mouseClicked(355.0,96,0);verify(draft.tier==1,"left wraps");
+                        ui.mouseClicked(355.0,96,0);ui.mouseClicked(355.0,96,0);verify(draft.tier==0,"left wraps");
                     }
                     if(t==149){
                         Policy draft=(Policy)field(ui.getClass(),"protection").get(ui);

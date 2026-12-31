@@ -1,0 +1,47 @@
+JAR SHA-256 f3d2fd0245e704a6d60c811e579fef0889de0bdf72c2c985472723036bc3aaf9
+BENCH legacy-mirror=false sync=false
+CHECK OK old sync preference retired
+CHECK OK migration releases recorded lock only
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+BENCH tab=true mirror=false own=true q=true clickBlocked=false
+CHECK OK Tab Q
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK restored ownership after save during Tab
+CHECK OK restored lock after release
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK hard lock still applies
+BENCH tab=false mirror=true own=true q=false clickBlocked=true
+CHECK OK vanilla damage 0
+BENCH wear slot=0 damage=1
+CHECK OK vanilla damage 36
+BENCH wear slot=36 damage=1
+BENCH idle-sync ns=52
+CHECK OK 100000 unchanged syncs
+BENCH idle-revisions=0
+BENCH player ns=198
+BENCH player ns=188
+BENCH player ns=175
+BENCH player ns=172
+BENCH player ns=178
+BENCH large ns=310
+BENCH large ns=315
+BENCH large ns=318
+BENCH large ns=322
+BENCH large ns=325
+BENCH creative ns=611
+BENCH creative ns=605
+BENCH creative ns=602
+BENCH creative ns=622
+BENCH creative ns=609
+CHECK OK unchanged preferences writes
+BENCH unchanged-writes=0
+CHECK OK real ME crafting terminal built
+CHECK OK AE menu
+BENCH slots {ae2.client.gui.me.common.RepoSlot inventory=net.minecraft.inventory.InventoryBasic player=false=18, ae2.container.slot.CraftingMatrixSlot inventory=ae2.api.inventories.ContainerAdapter player=false=9, ae2.container.slot.CraftingTermSlot inventory=ae2.api.inventories.ContainerAdapter player=false=1, ae2.container.slot.RestrictedInputSlot inventory=ae2.api.inventories.ContainerAdapter player=false=5, net.minecraft.inventory.Slot inventory=net.minecraft.entity.player.InventoryPlayer player=true=36}
+BENCH AE ns=609
+BENCH AE ns=612
+BENCH AE ns=604
+BENCH AE ns=600
+BENCH AE ns=596
+CHECK OK 100 toggles
+BENCH DONE

@@ -12,10 +12,10 @@ public final class TakeKeys implements IFMLLoadingPlugin,IClassTransformer {
     public String getSetupClass(){return null;}
     public void injectData(java.util.Map<String,Object> data){}
     public String getAccessTransformerClass(){return null;}
-    public static boolean key(int code){return code==57&&Boolean.getBoolean("test.nfi.space");}
+    public static boolean key(int code){return code==15?Boolean.getBoolean("test.nfi.tab"):code==57&&Boolean.getBoolean("test.nfi.space");}
     public byte[] transform(String raw,String name,byte[] bytes){
         if(bytes==null||!("ae2.client.gui.me.common.TerminalGridInteraction".equals(name)||"ae2.client.gui.AEBaseGui".equals(name)||
-            "mycraft.yuyears.neofavoriteitems.legacy.ClickGuard".equals(name)))return bytes;
+            "mycraft.yuyears.neofavoriteitems.legacy.Nfi".equals(name)||"mycraft.yuyears.neofavoriteitems.legacy.ClickGuard".equals(name)))return bytes;
         ClassNode type=new ClassNode();
         new ClassReader(bytes).accept(type,0);
         int count=0;

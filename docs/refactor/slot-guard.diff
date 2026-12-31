@@ -1,0 +1,380 @@
+--- a/src/main/java/mycraft/yuyears/neofavoriteitems/bootstrap/CoreHooks.java
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/bootstrap/CoreHooks.java
+@@ -159,4 +159,19 @@
+             return add(m,CLIENT,"gui","(Lnet/minecraft/client/gui/inventory/GuiContainer;"+GUI.substring(1,GUI.length()-1)+"Z",0,false);
+         return false;
+     }
++    static boolean slot(MethodNode m, String target){
++        if (match(m, "func_75214_a", "isItemValid", "(" + STACK + ")Z"))
++            return cancelBoolean(m, PKG + "SlotGuard", "isItemValid",
++                "(Lnet/minecraft/inventory/Slot;" + STACK + ")Z", 0);
++        if (match(m, "func_82869_a", "canTakeStack", "(" + PLAYER + ")Z"))
++            return cancelBoolean(m, PKG + "SlotGuard", "canTake",
++                "(Lnet/minecraft/inventory/Slot;" + PLAYER + ")Z", 0);
++        if (match(m, "func_75209_a", "decrStackSize", "(I)" + STACK))
++            return add(m, PKG + "SlotGuard", "decrStackSize",
++                "(Lnet/minecraft/inventory/Slot;I)Z", 0, true);
++        if (match(m, "func_75215_d", "putStack", "(" + STACK + ")V"))
++            return add(m, PKG + "SlotGuard", "putStack",
++                "(Lnet/minecraft/inventory/Slot;" + STACK + ")Z", 0, false);
++        return false;
++    }
+ }
+--- a/src/main/java/mycraft/yuyears/neofavoriteitems/bootstrap/HookCode.java
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/bootstrap/HookCode.java
+@@ -50,4 +50,20 @@
+         m.maxStack=Math.max(m.maxStack,local);
+         return true;
+     }
++    static boolean cancelBoolean(MethodNode m,String owner,String hook,String desc,int local){
++        for(AbstractInsnNode i=m.instructions.getFirst();i!=null;i=i.getNext())
++            if(i instanceof MethodInsnNode && owner.equals(((MethodInsnNode)i).owner)&&hook.equals(((MethodInsnNode)i).name))return false;
++        InsnList code=new InsnList();
++        for(Type arg:Type.getArgumentTypes(desc))code.add(new VarInsnNode(arg.getOpcode(ILOAD),local++));
++        code.add(new MethodInsnNode(INVOKESTATIC,owner,hook,desc,false));
++        LabelNode pass=new LabelNode();
++        code.add(new JumpInsnNode(IFEQ,pass));
++        code.add(new InsnNode(ICONST_0));
++        code.add(new InsnNode(IRETURN));
++        code.add(pass);
++        code.add(new FrameNode(F_SAME,0,null,0,null));
++        m.instructions.insert(code);
++        m.maxStack=Math.max(m.maxStack,local);
++        return true;
++    }
+ }
+--- a/src/main/java/mycraft/yuyears/neofavoriteitems/bootstrap/HookRegistry.java
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/bootstrap/HookRegistry.java
+@@ -15,6 +15,7 @@
+         add("net.minecraft.entity.item.EntityItem", 1, (m,t) -> CoreHooks.ground(m));
+         add("net.minecraft.entity.player.InventoryPlayer", 8, (m,t) -> CoreHooks.inventory(m));
+         add("net.minecraft.inventory.Container", 2, (m,t) -> CoreHooks.merge(m) || CoreHooks.collect(m), "nfi15$merge");
++    add("net.minecraft.inventory.Slot", 4, CoreHooks::slot, "nfi20$slot");
+         add("net.minecraft.item.ItemStack", 2, CoreHooks::stack);
+         add("net.minecraft.client.multiplayer.PlayerControllerMP", 2, CoreHooks::controller);
+         add("net.minecraft.client.gui.inventory.GuiContainerCreative", 1, CoreHooks::gui);
+--- a/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/ContainerGuard.java
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/ContainerGuard.java
+@@ -16,8 +16,12 @@
+                           boolean paired, boolean aeFiltered,
+                           java.util.function.ToIntFunction<Slot> resolve,
+                           java.util.function.IntPredicate protectedSlot) {
++        // Server-side execution can filter native candidates even without a peer.
++        // Client-only prediction must not claim the remote server will filter.
++        boolean filtering = paired || (player instanceof net.minecraft.entity.player.EntityPlayerMP
++                && SlotGuard.installed());
+         int source = resolve.applyAsInt(slot);
+-        if (type == ClickType.PICKUP_ALL && paired && Transfer.collectable(menu)) return false;
++        if (type == ClickType.PICKUP_ALL && filtering && Transfer.collectable(menu)) return false;
+         ItemStack cursor = player.inventory.getItemStack();
+         boolean locked = protectedSlot.test(source);
+         if (locked && (source >= 118 || policy.block(rules, source, slot, type, button, cursor, remote)))
+@@ -38,7 +42,7 @@
+                 continue;
+             }
+             if (type == ClickType.QUICK_MOVE) {
+-                if (paired && Transfer.filtered(menu, candidate, aeFiltered)) continue;
++                if (filtering && Transfer.filtered(menu, candidate, paired && aeFiltered)) continue;
+                 if (policy.allow(index, Policy.Action.SHIFT) &&
+                     policy.accepts(index, candidate.getStack(), stack, rules)) continue;
+             } else if (!policy.block(rules, index, candidate, type, button, stack, remote)) continue;
+--- a/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/InventoryOperation.java
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/InventoryOperation.java
+@@ -63,6 +63,23 @@
+ 
+     // Only the endpoints already checked by the click guards inherit permission.
+     // Other players and unrelated slots still use their own automation policy.
++    static boolean idle() { return CURRENT.get() == null; }
++
++    static boolean active(InventoryPlayer inv) {
++        InventoryOperation op = CURRENT.get();
++        return op != null && op.inventory == inv;
++    }
++
++    static ClickType type(InventoryPlayer inv) {
++        InventoryOperation op = CURRENT.get();
++        return op != null && op.inventory == inv ? op.type : null;
++    }
++
++    static int button(InventoryPlayer inv) {
++        InventoryOperation op = CURRENT.get();
++        return op != null && op.inventory == inv ? op.button : -1;
++    }
++
+     static Policy.Action action(InventoryPlayer inv, int index) {
+         InventoryOperation op = CURRENT.get();
+         if (op == null || op.inventory != inv) return null;
+--- a/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/Policy.java
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/Policy.java
+@@ -22,7 +22,7 @@
+     }
+     static final int COUNT=96;
+     public static final Policy client=new Policy();
+-    public int tier=1,match,bypass,delay=500;
++    public int tier=0,match,bypass,delay=500;
+     public boolean handy=true,trace;
+     // Spare policy bits keep old v15 records readable. Zero gives the upgrade defaults.
+     // Old STACK mixed ground pickup and mouse input and defaulted to true.
+--- /dev/null
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/SlotGuard.java
+@@ -0,0 +1,86 @@
++package mycraft.yuyears.neofavoriteitems.legacy;
++
++import mycraft.yuyears.neofavoriteitems.NeoFavoriteItemsConfig;
++import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.entity.player.EntityPlayerMP;
++import net.minecraft.entity.player.InventoryPlayer;
++import net.minecraft.inventory.ClickType;
++import net.minecraft.inventory.Slot;
++import net.minecraft.item.ItemStack;
++
++/**
++ * Per-slot guard for the vanilla Slot API, matching Nova's SlotMixin behavior.
++ * The click guards still handle the clicked source slot; this class lets vanilla
++ * quick-move skip a locked destination instead of cancelling the whole click.
++ */
++public final class SlotGuard {
++    private static final boolean INSTALLED = hasField();
++    private static final ThreadLocal<Boolean> INSIDE = new ThreadLocal<Boolean>();
++
++    private SlotGuard() {}
++
++    private static boolean hasField() {
++        try {
++            Slot.class.getDeclaredField("nfi20$slot");
++            return true;
++        } catch (ReflectiveOperationException | RuntimeException missing) {
++            return false;
++        }
++    }
++
++    public static boolean installed() {
++        return INSTALLED;
++    }
++
++    public static boolean isItemValid(Slot slot, ItemStack stack) {
++        return blocked(slot, null, stack);
++    }
++
++    public static boolean canTake(Slot slot, EntityPlayer player) {
++        return blocked(slot, player, null);
++    }
++
++    public static boolean decrStackSize(Slot slot, int count) {
++        return blocked(slot, null, null);
++    }
++
++    public static boolean putStack(Slot slot, ItemStack stack) {
++        return blocked(slot, null, stack);
++    }
++
++    private static boolean blocked(Slot slot, EntityPlayer expected, ItemStack incoming) {
++        // Policy.block may call Slot.isItemValid (for cursor merging). Do not
++        // re-enter this guard for that validity probe; let the real slot answer.
++        if (InventoryOperation.idle() || Boolean.TRUE.equals(INSIDE.get())) return false;
++        INSIDE.set(Boolean.TRUE);
++        try {
++            InventoryPlayer inventory = PlayerSlots.backing(slot);
++            if (inventory == null) return false;
++            if (inventory.player == null || inventory.player.world == null) return false;
++            if (expected != null && inventory.player != expected) return false;
++            int index = PlayerSlots.resolve(slot, inventory);
++            if (index < 0 || index >= 41) return false;
++            // Only guard the current player's real bulk click. Server inventory changes,
++            // sorting operations, sync packets and other players are outside this scope.
++            ClickType type = InventoryOperation.type(inventory);
++            if (type != ClickType.QUICK_MOVE && type != ClickType.PICKUP_ALL) return false;
++            Policy policy = InventoryHooks.policy(inventory, index);
++            if (policy == null) return false;
++            if (type == ClickType.QUICK_MOVE && incoming != null && !incoming.isEmpty())
++                return InventoryHooks.skip(slot, incoming);
++            int button = InventoryOperation.button(inventory);
++            boolean remote = policy == Policy.client ? Nfi.online() : serverRemote(inventory);
++            NeoFavoriteItemsConfig rules = policy == Policy.client ? Nfi.rules() : Rules.local();
++            return policy.block(rules, index, slot, type, button,
++                inventory.getItemStack(), remote);
++        } finally {
++            INSIDE.remove();
++        }
++    }
++
++    private static boolean serverRemote(InventoryPlayer inventory) {
++        if (!(inventory.player instanceof EntityPlayerMP)) return false;
++        ServerLocks locks = ServerLocks.state(((EntityPlayerMP)inventory.player).connection);
++        return locks != null && locks.remote;
++    }
++}
+--- a/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/TransferRoute.java
++++ b/src/main/java/mycraft/yuyears/neofavoriteitems/legacy/TransferRoute.java
+@@ -96,6 +96,30 @@
+             code.get(args.length+2).getOpcode()==Type.getReturnType(desc).getOpcode(IRETURN);
+     }
+ 
++    // Some containers call a private helper instead of calling mergeItemStack directly.
++    // Accept only an exact forwarding body, never an overridable helper or a different range.
++    private static boolean mergeHelper(Class<?> owner, MethodInsnNode call) throws IOException {
++        if (!SlotGuard.installed() || !call.owner.equals(Type.getInternalName(owner)) ||
++            !call.desc.equals(MERGE) || call.name.equals(MERGE_NAME)) return false;
++        MethodNode m=read(owner,call.name,MERGE);
++        if (m==null || (m.access & (ACC_PRIVATE|ACC_FINAL))==0 ||
++            (m.access & ACC_STATIC)!=0 || !m.tryCatchBlocks.isEmpty()) return false;
++        int i=0;
++        for(AbstractInsnNode n:m.instructions.toArray()){
++            if(n.getOpcode()<0)continue;
++            if(i<5){
++                if(n.getOpcode()!=(i<2?ALOAD:ILOAD) || ((VarInsnNode)n).var!=i)return false;
++            }else if(i==5){
++                if(n.getOpcode()!=INVOKEVIRTUAL && n.getOpcode()!=INVOKESPECIAL)return false;
++                MethodInsnNode invoke=(MethodInsnNode)n;
++                if(!MERGE_NAME.equals(invoke.name) || !MERGE.equals(invoke.desc) ||
++                   !(call.owner.equals(invoke.owner) || Type.getInternalName(owner.getSuperclass()).equals(invoke.owner)))return false;
++            }else if(i!=6 || n.getOpcode()!=IRETURN)return false;
++            i++;
++        }
++        return i==7;
++    }
++
+     private static boolean standard(Class<?> owner) throws ReflectiveOperationException, IOException {
+         while (owner!=Container.class) {
+             if (owner.getName().startsWith("net.minecraft.inventory.")) return true;
+@@ -109,6 +133,7 @@
+         for (AbstractInsnNode ins:m.instructions.toArray()) {
+             if (!(ins instanceof MethodInsnNode)) continue;
+             MethodInsnNode call=(MethodInsnNode)ins;
++            if (mergeHelper(owner,call)) merge=true;
+             if (call.name.equals(MERGE_NAME) && call.desc.equals(MERGE) &&
+                 (call.owner.equals(Type.getInternalName(owner)) || call.owner.equals(Type.getInternalName(owner.getSuperclass()))))
+                 merge=true;
+--- a/tests/BlendCheck.java
++++ b/tests/BlendCheck.java
+@@ -58,6 +58,7 @@
+         }
+     }
+     void sort(){
++        ServerLocks.state(player().field_71135_a).policy.tier=1;
+         InventoryPlayer inv=player().field_71071_by;
+         InvWrapper wrapper=new InvWrapper(inv);
+         wrapper.setStackInSlot(9,ItemStack.field_190927_a);
+@@ -97,7 +98,47 @@
+         verify(inv.field_70461_c==1 && count(inv,1)==5,"creative selection of existing hotbar stack");
+         inv.field_70461_c=0;
+         setup();
+-    }
++        quickMoveSkip();
++    }
++    void quickMoveSkip(){
++    InventoryPlayer inv=player().field_71071_by;
++    Container menu=player().field_71069_bz;
++    ServerLocks state=ServerLocks.state(player().field_71135_a);
++    long saved=state.bits;
++    int source=-1;
++    for(int k=0;k<menu.field_75151_b.size();k++){
++        Slot s=menu.field_75151_b.get(k);
++        if(s.field_75224_c==inv&&s.getSlotIndex()==20){source=k;break;}
++    }
++    verify(SlotGuard.installed()&&source>=0,"slot-level guard installed");
++    Policy fresh=new Policy();
++    verify(fresh.tier==0,"compatibility default");
++    fresh.tier=1;
++    fresh.reset(-1);
++    verify(fresh.tier==0,"global reset compatibility");
++    for(int i=0;i<41;i++)inv.func_70299_a(i,ItemStack.field_190927_a);
++    inv.func_70299_a(0,new ItemStack(Blocks.field_150348_b,32));
++    inv.func_70299_a(20,new ItemStack(Blocks.field_150348_b,16));
++    state.bits=saved|1L;
++    try{
++        boolean denied=ContainerGuard.blocks(player(),menu,menu.func_75139_a(source),0,ClickType.QUICK_MOVE,
++            state.policy,Rules.local(),false,false,false,
++            slot->ServerLocks.index(player(),menu,slot),index->state.locked(index));
++        verify(!denied,"quick move allows alternative destination");
++        if(!denied)InventoryOperation.click(menu,source,0,ClickType.QUICK_MOVE,player());
++        verify(count(inv,0)==32&&count(inv,1)==16&&count(inv,20)==0,
++            "quick move skips locked same-item target");
++        inv.func_70299_a(0,ItemStack.field_190927_a);
++        inv.func_70299_a(1,ItemStack.field_190927_a);
++        inv.func_70299_a(20,new ItemStack(Blocks.field_150348_b,16));
++        InventoryOperation.click(menu,source,1,ClickType.QUICK_MOVE,player());
++        verify(count(inv,0)==0&&count(inv,1)==16&&count(inv,20)==0,"quick move skips locked empty target");
++        verify(!InventoryOperation.active(inv),"slot guard context cleared");
++    }finally{
++        state.bits=saved;
++        setup();
++    }
++}
+     void click(int index,int button,ClickType type){
+         mc.field_71442_b.func_187098_a(0,index,button,type,mc.field_71439_g);
+     }
+--- a/tests/BlendNovaCheck.java
++++ b/tests/BlendNovaCheck.java
+@@ -283,6 +283,19 @@
+             return super.func_75135_a(stack,0,end,reverse);
+         }
+     }
++    static class HelperMenu extends OtherMenu {
++        HelperMenu(EntityPlayer p){super(p,false);}
++        private boolean insertRange(ItemStack stack,int first,int last,boolean reverse){
++            return func_75135_a(stack,first,last,reverse);
++        }
++        public ItemStack func_82846_b(EntityPlayer p,int id){
++            Slot src=func_75139_a(id);
++            ItemStack stack=src.func_75211_c(),before=stack.func_77946_l();
++            if(id!=0||!insertRange(stack,1,28,false))return ItemStack.field_190927_a;
++            if(stack.func_190926_b())src.func_75215_d(ItemStack.field_190927_a);
++            return before;
++        }
++    }
+     static class UnsafeMenu extends OtherMenu {
+         UnsafeMenu(EntityPlayer p){super(p,false);}
+         public ItemStack func_82846_b(EntityPlayer p,int id){return ItemStack.field_190927_a;}
+@@ -294,7 +307,7 @@
+         Container c=mode==0?(Container)Class.forName("hellfirepvp.modularmachinery.common.container.ContainerUpgradeBus")
+             .getConstructor(EntityPlayer.class).newInstance(player):mode==3?new UnsafeMenu(player):
+                 mode==4?new ForwardingMenu(player):mode==5?new MixedMenu(player):
+-                mode==6?new AlteredMenu(player):new OtherMenu(player,mode==2);
++                mode==6?new AlteredMenu(player):mode==7?new HelperMenu(player):new OtherMenu(player,mode==2);
+         int src=mode==0?36:0;
+         var stack=ae2.core.definitions.AEBlocks.CREATIVE_ENERGY_CELL.stack();
+         stack.func_190920_e(32);
+@@ -361,6 +374,7 @@
+         var ae=new ae2.util.inv.PlayerInternalInventory(inv);
+         var state=ServerLocks.state(player.field_71135_a);
+         var policy=state.policy;
++        policy.tier=1;
+         verify(ae.getStackInSlot(9).func_190916_E()==7,"AE locked item visible");
+         for(boolean sim:new boolean[]{true,false}){
+             verify(ae.extractItem(9,2,sim).func_190926_b(),"AE denies automated extraction simulate="+sim);
+@@ -398,7 +412,7 @@
+             for(int b=0;b<2;b++)exercise(p,0,b,33);
+             exercise(p,0,1,4);exercise(p,0,0,0);
+             exercise(p,1,0,33);exercise(p,2,1,33);exercise(p,3,0,33);
+-            exercise(p,4,0,33);exercise(p,4,1,4);exercise(p,5,0,33);exercise(p,6,0,33);
++            exercise(p,4,0,33);exercise(p,4,1,4);exercise(p,5,0,33);exercise(p,6,0,33);exercise(p,7,0,33);exercise(p,7,1,4);
+         }catch(Exception ex){throw new RuntimeException(ex);}
+     }
+     void take(int button, net.minecraft.block.Block block)throws Exception{
+--- a/tests/Check.java
++++ b/tests/Check.java
+@@ -364,9 +364,10 @@
+                     if(t==148){
+                         shot(m,"policy");help(m,"policy");
+                         Policy draft=(Policy)field(ui.getClass(),"protection").get(ui);
+-                        ui.mouseClicked(355.0,96,1);verify(draft.tier==0,"right previous");
++                        verify(draft.tier==0,"compatibility default");
+                         ui.mouseClicked(355.0,96,1);verify(draft.tier==2,"right wraps");
+-                        ui.mouseClicked(355.0,96,0);ui.mouseClicked(355.0,96,0);verify(draft.tier==1,"left wraps");
++                        ui.mouseClicked(355.0,96,1);verify(draft.tier==1,"right previous");
++                        ui.mouseClicked(355.0,96,0);ui.mouseClicked(355.0,96,0);verify(draft.tier==0,"left wraps");
+                     }
+                     if(t==149){
+                         Policy draft=(Policy)field(ui.getClass(),"protection").get(ui);
+--- a/tools/check_game.py
++++ b/tools/check_game.py
+@@ -36,7 +36,7 @@
+             if parts[2] != 'APPLIED' or done != total:
+                 raise ValueError(row)
+             applied[parts[1]] = done
+-        if applied != dict(hooks) or len(lines)!=35 or re.search(r'\[NFI\] (WARN|ERROR) ',text):
++        if applied != dict(hooks) or len(lines)!=36 or re.search(r'\[NFI\] (WARN|ERROR) ',text):
+             raise ValueError('Hook report differs from runtime log: ' + str(report))
+     return checks, dict(hooks)
+ 

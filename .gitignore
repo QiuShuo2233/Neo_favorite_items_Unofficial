@@ -1,16 +1,16 @@
-# Build output
 .gradle/
+.nfi-cache/
 build/
 out/
-run/
-logs/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
 *.log
-
-# IDE
+*.bin
+__pycache__/
 .idea/
-.vscode/
 *.iml
-
-# OS
-.DS_Store
-Thumbs.db
+local.properties
+run/
+.env

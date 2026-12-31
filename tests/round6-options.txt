@@ -1,0 +1,1333 @@
+JAR SHA-256 cdbe5a4b764ddbcc51b487cfc3bc7bdc9a0249361c92e2bf92b1895522649584
+Random BREAK,PLACE,EXTRACT,RIGHT,DOUBLE,REFILL,USE,SHIFT,SORT,ATTACK
+Targeted DROP,THROW,CRAFT
+
+solo PASS 534
+mode
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+client false BREAK
+client false PLACE
+client false ATTACK
+client false USE
+client false EXTRACT
+client false SORT
+client false REFILL
+client false DOUBLE
+client false CRAFT
+client false RIGHT
+client false SHIFT
+client false DROP
+client false THROW
+server false BREAK
+server false PLACE
+server false ATTACK
+server false USE
+server false EXTRACT
+server false SORT
+server false REFILL
+server false DOUBLE
+server false CRAFT
+single denied count=8
+single denied integrated=8
+whole denied count=8
+whole denied integrated=8
+UI BREAK true
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=BREAK client false BREAK
+one=BREAK client false PLACE
+one=BREAK client false ATTACK
+one=BREAK client false USE
+one=BREAK client false EXTRACT
+one=BREAK client false SORT
+one=BREAK client false REFILL
+one=BREAK client false DOUBLE
+one=BREAK client false CRAFT
+one=BREAK client false RIGHT
+one=BREAK client false SHIFT
+one=BREAK client false DROP
+one=BREAK client false THROW
+one=BREAK server false BREAK
+one=BREAK server false PLACE
+one=BREAK server false ATTACK
+one=BREAK server false USE
+one=BREAK server false EXTRACT
+one=BREAK server false SORT
+one=BREAK server false REFILL
+one=BREAK server false DOUBLE
+one=BREAK server false CRAFT
+UI BREAK false
+UI PLACE true
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=PLACE client false BREAK
+one=PLACE client false PLACE
+one=PLACE client false ATTACK
+one=PLACE client false USE
+one=PLACE client false EXTRACT
+one=PLACE client false SORT
+one=PLACE client false REFILL
+one=PLACE client false DOUBLE
+one=PLACE client false CRAFT
+one=PLACE client false RIGHT
+one=PLACE client false SHIFT
+one=PLACE client false DROP
+one=PLACE client false THROW
+one=PLACE server false BREAK
+one=PLACE server false PLACE
+one=PLACE server false ATTACK
+one=PLACE server false USE
+one=PLACE server false EXTRACT
+one=PLACE server false SORT
+one=PLACE server false REFILL
+one=PLACE server false DOUBLE
+one=PLACE server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT true
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=EXTRACT client false BREAK
+one=EXTRACT client false PLACE
+one=EXTRACT client false ATTACK
+one=EXTRACT client false USE
+one=EXTRACT client false EXTRACT
+one=EXTRACT client false SORT
+one=EXTRACT client false REFILL
+one=EXTRACT client false DOUBLE
+one=EXTRACT client false CRAFT
+one=EXTRACT client false RIGHT
+one=EXTRACT client false SHIFT
+one=EXTRACT client false DROP
+one=EXTRACT client false THROW
+one=EXTRACT server false BREAK
+one=EXTRACT server false PLACE
+one=EXTRACT server false ATTACK
+one=EXTRACT server false USE
+one=EXTRACT server false EXTRACT
+one=EXTRACT server false SORT
+one=EXTRACT server false REFILL
+one=EXTRACT server false DOUBLE
+one=EXTRACT server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT true
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=RIGHT client false BREAK
+one=RIGHT client false PLACE
+one=RIGHT client false ATTACK
+one=RIGHT client false USE
+one=RIGHT client false EXTRACT
+one=RIGHT client false SORT
+one=RIGHT client false REFILL
+one=RIGHT client false DOUBLE
+one=RIGHT client false CRAFT
+one=RIGHT client false RIGHT
+one=RIGHT client false SHIFT
+one=RIGHT client false DROP
+one=RIGHT client false THROW
+one=RIGHT server false BREAK
+one=RIGHT server false PLACE
+one=RIGHT server false ATTACK
+one=RIGHT server false USE
+one=RIGHT server false EXTRACT
+one=RIGHT server false SORT
+one=RIGHT server false REFILL
+one=RIGHT server false DOUBLE
+one=RIGHT server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE true
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=DOUBLE client false BREAK
+one=DOUBLE client false PLACE
+one=DOUBLE client false ATTACK
+one=DOUBLE client false USE
+one=DOUBLE client false EXTRACT
+one=DOUBLE client false SORT
+one=DOUBLE client false REFILL
+one=DOUBLE client false DOUBLE
+one=DOUBLE client false CRAFT
+one=DOUBLE client false RIGHT
+one=DOUBLE client false SHIFT
+one=DOUBLE client false DROP
+one=DOUBLE client false THROW
+one=DOUBLE server false BREAK
+one=DOUBLE server false PLACE
+one=DOUBLE server false ATTACK
+one=DOUBLE server false USE
+one=DOUBLE server false EXTRACT
+one=DOUBLE server false SORT
+one=DOUBLE server false REFILL
+one=DOUBLE server false DOUBLE
+one=DOUBLE server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL true
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=REFILL client false BREAK
+one=REFILL client false PLACE
+one=REFILL client false ATTACK
+one=REFILL client false USE
+one=REFILL client false EXTRACT
+one=REFILL client false SORT
+one=REFILL client false REFILL
+one=REFILL client false DOUBLE
+one=REFILL client false CRAFT
+one=REFILL client false RIGHT
+one=REFILL client false SHIFT
+one=REFILL client false DROP
+one=REFILL client false THROW
+one=REFILL server false BREAK
+one=REFILL server false PLACE
+one=REFILL server false ATTACK
+one=REFILL server false USE
+one=REFILL server false EXTRACT
+one=REFILL server false SORT
+one=REFILL server false REFILL
+one=REFILL server false DOUBLE
+one=REFILL server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE true
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=USE client false BREAK
+one=USE client false PLACE
+one=USE client false ATTACK
+one=USE client false USE
+one=USE client false EXTRACT
+one=USE client false SORT
+one=USE client false REFILL
+one=USE client false DOUBLE
+one=USE client false CRAFT
+one=USE client false RIGHT
+one=USE client false SHIFT
+one=USE client false DROP
+one=USE client false THROW
+one=USE server false BREAK
+one=USE server false PLACE
+one=USE server false ATTACK
+one=USE server false USE
+one=USE server false EXTRACT
+one=USE server false SORT
+one=USE server false REFILL
+one=USE server false DOUBLE
+one=USE server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT true
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=SHIFT client false BREAK
+one=SHIFT client false PLACE
+one=SHIFT client false ATTACK
+one=SHIFT client false USE
+one=SHIFT client false EXTRACT
+one=SHIFT client false SORT
+one=SHIFT client false REFILL
+one=SHIFT client false DOUBLE
+one=SHIFT client false CRAFT
+one=SHIFT client false RIGHT
+one=SHIFT client false SHIFT
+one=SHIFT client false DROP
+one=SHIFT client false THROW
+one=SHIFT server false BREAK
+one=SHIFT server false PLACE
+one=SHIFT server false ATTACK
+one=SHIFT server false USE
+one=SHIFT server false EXTRACT
+one=SHIFT server false SORT
+one=SHIFT server false REFILL
+one=SHIFT server false DOUBLE
+one=SHIFT server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT true
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=SORT client false BREAK
+one=SORT client false PLACE
+one=SORT client false ATTACK
+one=SORT client false USE
+one=SORT client false EXTRACT
+one=SORT client false SORT
+one=SORT client false REFILL
+one=SORT client false DOUBLE
+one=SORT client false CRAFT
+one=SORT client false RIGHT
+one=SORT client false SHIFT
+one=SORT client false DROP
+one=SORT client false THROW
+one=SORT server false BREAK
+one=SORT server false PLACE
+one=SORT server false ATTACK
+one=SORT server false USE
+one=SORT server false EXTRACT
+one=SORT server false SORT
+one=SORT server false REFILL
+one=SORT server false DOUBLE
+one=SORT server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK true
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=ATTACK client false BREAK
+one=ATTACK client false PLACE
+one=ATTACK client false ATTACK
+one=ATTACK client false USE
+one=ATTACK client false EXTRACT
+one=ATTACK client false SORT
+one=ATTACK client false REFILL
+one=ATTACK client false DOUBLE
+one=ATTACK client false CRAFT
+one=ATTACK client false RIGHT
+one=ATTACK client false SHIFT
+one=ATTACK client false DROP
+one=ATTACK client false THROW
+one=ATTACK server false BREAK
+one=ATTACK server false PLACE
+one=ATTACK server false ATTACK
+one=ATTACK server false USE
+one=ATTACK server false EXTRACT
+one=ATTACK server false SORT
+one=ATTACK server false REFILL
+one=ATTACK server false DOUBLE
+one=ATTACK server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP true
+UI THROW false
+UI CRAFT false
+one=DROP client false BREAK
+one=DROP client false PLACE
+one=DROP client false ATTACK
+one=DROP client false USE
+one=DROP client false EXTRACT
+one=DROP client false SORT
+one=DROP client false REFILL
+one=DROP client false DOUBLE
+one=DROP client false CRAFT
+one=DROP client false RIGHT
+one=DROP client false SHIFT
+one=DROP client false DROP
+one=DROP client false THROW
+one=DROP server false BREAK
+one=DROP server false PLACE
+one=DROP server false ATTACK
+one=DROP server false USE
+one=DROP server false EXTRACT
+one=DROP server false SORT
+one=DROP server false REFILL
+one=DROP server false DOUBLE
+one=DROP server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW true
+UI CRAFT false
+one=THROW client false BREAK
+one=THROW client false PLACE
+one=THROW client false ATTACK
+one=THROW client false USE
+one=THROW client false EXTRACT
+one=THROW client false SORT
+one=THROW client false REFILL
+one=THROW client false DOUBLE
+one=THROW client false CRAFT
+one=THROW client false RIGHT
+one=THROW client false SHIFT
+one=THROW client false DROP
+one=THROW client false THROW
+one=THROW server false BREAK
+one=THROW server false PLACE
+one=THROW server false ATTACK
+one=THROW server false USE
+one=THROW server false EXTRACT
+one=THROW server false SORT
+one=THROW server false REFILL
+one=THROW server false DOUBLE
+one=THROW server false CRAFT
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT true
+one=CRAFT client false BREAK
+one=CRAFT client false PLACE
+one=CRAFT client false ATTACK
+one=CRAFT client false USE
+one=CRAFT client false EXTRACT
+one=CRAFT client false SORT
+one=CRAFT client false REFILL
+one=CRAFT client false DOUBLE
+one=CRAFT client false CRAFT
+one=CRAFT client false RIGHT
+one=CRAFT client false SHIFT
+one=CRAFT client false DROP
+one=CRAFT client false THROW
+one=CRAFT server false BREAK
+one=CRAFT server false PLACE
+one=CRAFT server false ATTACK
+one=CRAFT server false USE
+one=CRAFT server false EXTRACT
+one=CRAFT server false SORT
+one=CRAFT server false REFILL
+one=CRAFT server false DOUBLE
+one=CRAFT server false CRAFT
+UI BREAK true
+UI PLACE true
+UI EXTRACT true
+UI RIGHT true
+UI DOUBLE true
+UI REFILL true
+UI USE true
+UI SHIFT true
+UI SORT true
+UI ATTACK true
+UI DROP true
+UI THROW true
+UI CRAFT true
+client true BREAK
+client true PLACE
+client true ATTACK
+client true USE
+client true EXTRACT
+client true SORT
+client true REFILL
+client true DOUBLE
+client true CRAFT
+client true RIGHT
+client true SHIFT
+client true DROP
+client true THROW
+server true BREAK
+server true PLACE
+server true ATTACK
+server true USE
+server true EXTRACT
+server true SORT
+server true REFILL
+server true DOUBLE
+server true CRAFT
+single allowed count=7
+single allowed integrated=7
+whole allowed count=0
+whole allowed integrated=0
+
+remote PASS 395
+mode
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+client false BREAK
+client false PLACE
+client false ATTACK
+client false USE
+client false EXTRACT
+client false SORT
+client false REFILL
+client false DOUBLE
+client false CRAFT
+client false RIGHT
+client false SHIFT
+client false DROP
+client false THROW
+single denied count=8
+whole denied count=8
+UI BREAK true
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=BREAK client false BREAK
+one=BREAK client false PLACE
+one=BREAK client false ATTACK
+one=BREAK client false USE
+one=BREAK client false EXTRACT
+one=BREAK client false SORT
+one=BREAK client false REFILL
+one=BREAK client false DOUBLE
+one=BREAK client false CRAFT
+one=BREAK client false RIGHT
+one=BREAK client false SHIFT
+one=BREAK client false DROP
+one=BREAK client false THROW
+UI BREAK false
+UI PLACE true
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=PLACE client false BREAK
+one=PLACE client false PLACE
+one=PLACE client false ATTACK
+one=PLACE client false USE
+one=PLACE client false EXTRACT
+one=PLACE client false SORT
+one=PLACE client false REFILL
+one=PLACE client false DOUBLE
+one=PLACE client false CRAFT
+one=PLACE client false RIGHT
+one=PLACE client false SHIFT
+one=PLACE client false DROP
+one=PLACE client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT true
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=EXTRACT client false BREAK
+one=EXTRACT client false PLACE
+one=EXTRACT client false ATTACK
+one=EXTRACT client false USE
+one=EXTRACT client false EXTRACT
+one=EXTRACT client false SORT
+one=EXTRACT client false REFILL
+one=EXTRACT client false DOUBLE
+one=EXTRACT client false CRAFT
+one=EXTRACT client false RIGHT
+one=EXTRACT client false SHIFT
+one=EXTRACT client false DROP
+one=EXTRACT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT true
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=RIGHT client false BREAK
+one=RIGHT client false PLACE
+one=RIGHT client false ATTACK
+one=RIGHT client false USE
+one=RIGHT client false EXTRACT
+one=RIGHT client false SORT
+one=RIGHT client false REFILL
+one=RIGHT client false DOUBLE
+one=RIGHT client false CRAFT
+one=RIGHT client false RIGHT
+one=RIGHT client false SHIFT
+one=RIGHT client false DROP
+one=RIGHT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE true
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=DOUBLE client false BREAK
+one=DOUBLE client false PLACE
+one=DOUBLE client false ATTACK
+one=DOUBLE client false USE
+one=DOUBLE client false EXTRACT
+one=DOUBLE client false SORT
+one=DOUBLE client false REFILL
+one=DOUBLE client false DOUBLE
+one=DOUBLE client false CRAFT
+one=DOUBLE client false RIGHT
+one=DOUBLE client false SHIFT
+one=DOUBLE client false DROP
+one=DOUBLE client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL true
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=REFILL client false BREAK
+one=REFILL client false PLACE
+one=REFILL client false ATTACK
+one=REFILL client false USE
+one=REFILL client false EXTRACT
+one=REFILL client false SORT
+one=REFILL client false REFILL
+one=REFILL client false DOUBLE
+one=REFILL client false CRAFT
+one=REFILL client false RIGHT
+one=REFILL client false SHIFT
+one=REFILL client false DROP
+one=REFILL client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE true
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=USE client false BREAK
+one=USE client false PLACE
+one=USE client false ATTACK
+one=USE client false USE
+one=USE client false EXTRACT
+one=USE client false SORT
+one=USE client false REFILL
+one=USE client false DOUBLE
+one=USE client false CRAFT
+one=USE client false RIGHT
+one=USE client false SHIFT
+one=USE client false DROP
+one=USE client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT true
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=SHIFT client false BREAK
+one=SHIFT client false PLACE
+one=SHIFT client false ATTACK
+one=SHIFT client false USE
+one=SHIFT client false EXTRACT
+one=SHIFT client false SORT
+one=SHIFT client false REFILL
+one=SHIFT client false DOUBLE
+one=SHIFT client false CRAFT
+one=SHIFT client false RIGHT
+one=SHIFT client false SHIFT
+one=SHIFT client false DROP
+one=SHIFT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT true
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=SORT client false BREAK
+one=SORT client false PLACE
+one=SORT client false ATTACK
+one=SORT client false USE
+one=SORT client false EXTRACT
+one=SORT client false SORT
+one=SORT client false REFILL
+one=SORT client false DOUBLE
+one=SORT client false CRAFT
+one=SORT client false RIGHT
+one=SORT client false SHIFT
+one=SORT client false DROP
+one=SORT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK true
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=ATTACK client false BREAK
+one=ATTACK client false PLACE
+one=ATTACK client false ATTACK
+one=ATTACK client false USE
+one=ATTACK client false EXTRACT
+one=ATTACK client false SORT
+one=ATTACK client false REFILL
+one=ATTACK client false DOUBLE
+one=ATTACK client false CRAFT
+one=ATTACK client false RIGHT
+one=ATTACK client false SHIFT
+one=ATTACK client false DROP
+one=ATTACK client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP true
+UI THROW false
+UI CRAFT false
+one=DROP client false BREAK
+one=DROP client false PLACE
+one=DROP client false ATTACK
+one=DROP client false USE
+one=DROP client false EXTRACT
+one=DROP client false SORT
+one=DROP client false REFILL
+one=DROP client false DOUBLE
+one=DROP client false CRAFT
+one=DROP client false RIGHT
+one=DROP client false SHIFT
+one=DROP client false DROP
+one=DROP client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW true
+UI CRAFT false
+one=THROW client false BREAK
+one=THROW client false PLACE
+one=THROW client false ATTACK
+one=THROW client false USE
+one=THROW client false EXTRACT
+one=THROW client false SORT
+one=THROW client false REFILL
+one=THROW client false DOUBLE
+one=THROW client false CRAFT
+one=THROW client false RIGHT
+one=THROW client false SHIFT
+one=THROW client false DROP
+one=THROW client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT true
+one=CRAFT client false BREAK
+one=CRAFT client false PLACE
+one=CRAFT client false ATTACK
+one=CRAFT client false USE
+one=CRAFT client false EXTRACT
+one=CRAFT client false SORT
+one=CRAFT client false REFILL
+one=CRAFT client false DOUBLE
+one=CRAFT client false CRAFT
+one=CRAFT client false RIGHT
+one=CRAFT client false SHIFT
+one=CRAFT client false DROP
+one=CRAFT client false THROW
+UI BREAK true
+UI PLACE true
+UI EXTRACT true
+UI RIGHT true
+UI DOUBLE true
+UI REFILL true
+UI USE true
+UI SHIFT true
+UI SORT true
+UI ATTACK true
+UI DROP true
+UI THROW true
+UI CRAFT true
+client true BREAK
+client true PLACE
+client true ATTACK
+client true USE
+client true EXTRACT
+client true SORT
+client true REFILL
+client true DOUBLE
+client true CRAFT
+client true RIGHT
+client true SHIFT
+client true DROP
+client true THROW
+single allowed count=7
+whole allowed count=0
+
+only PASS 395
+mode
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+client false BREAK
+client false PLACE
+client false ATTACK
+client false USE
+client false EXTRACT
+client false SORT
+client false REFILL
+client false DOUBLE
+client false CRAFT
+client false RIGHT
+client false SHIFT
+client false DROP
+client false THROW
+single denied count=8
+whole denied count=8
+UI BREAK true
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=BREAK client false BREAK
+one=BREAK client false PLACE
+one=BREAK client false ATTACK
+one=BREAK client false USE
+one=BREAK client false EXTRACT
+one=BREAK client false SORT
+one=BREAK client false REFILL
+one=BREAK client false DOUBLE
+one=BREAK client false CRAFT
+one=BREAK client false RIGHT
+one=BREAK client false SHIFT
+one=BREAK client false DROP
+one=BREAK client false THROW
+UI BREAK false
+UI PLACE true
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=PLACE client false BREAK
+one=PLACE client false PLACE
+one=PLACE client false ATTACK
+one=PLACE client false USE
+one=PLACE client false EXTRACT
+one=PLACE client false SORT
+one=PLACE client false REFILL
+one=PLACE client false DOUBLE
+one=PLACE client false CRAFT
+one=PLACE client false RIGHT
+one=PLACE client false SHIFT
+one=PLACE client false DROP
+one=PLACE client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT true
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=EXTRACT client false BREAK
+one=EXTRACT client false PLACE
+one=EXTRACT client false ATTACK
+one=EXTRACT client false USE
+one=EXTRACT client false EXTRACT
+one=EXTRACT client false SORT
+one=EXTRACT client false REFILL
+one=EXTRACT client false DOUBLE
+one=EXTRACT client false CRAFT
+one=EXTRACT client false RIGHT
+one=EXTRACT client false SHIFT
+one=EXTRACT client false DROP
+one=EXTRACT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT true
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=RIGHT client false BREAK
+one=RIGHT client false PLACE
+one=RIGHT client false ATTACK
+one=RIGHT client false USE
+one=RIGHT client false EXTRACT
+one=RIGHT client false SORT
+one=RIGHT client false REFILL
+one=RIGHT client false DOUBLE
+one=RIGHT client false CRAFT
+one=RIGHT client false RIGHT
+one=RIGHT client false SHIFT
+one=RIGHT client false DROP
+one=RIGHT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE true
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=DOUBLE client false BREAK
+one=DOUBLE client false PLACE
+one=DOUBLE client false ATTACK
+one=DOUBLE client false USE
+one=DOUBLE client false EXTRACT
+one=DOUBLE client false SORT
+one=DOUBLE client false REFILL
+one=DOUBLE client false DOUBLE
+one=DOUBLE client false CRAFT
+one=DOUBLE client false RIGHT
+one=DOUBLE client false SHIFT
+one=DOUBLE client false DROP
+one=DOUBLE client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL true
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=REFILL client false BREAK
+one=REFILL client false PLACE
+one=REFILL client false ATTACK
+one=REFILL client false USE
+one=REFILL client false EXTRACT
+one=REFILL client false SORT
+one=REFILL client false REFILL
+one=REFILL client false DOUBLE
+one=REFILL client false CRAFT
+one=REFILL client false RIGHT
+one=REFILL client false SHIFT
+one=REFILL client false DROP
+one=REFILL client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE true
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=USE client false BREAK
+one=USE client false PLACE
+one=USE client false ATTACK
+one=USE client false USE
+one=USE client false EXTRACT
+one=USE client false SORT
+one=USE client false REFILL
+one=USE client false DOUBLE
+one=USE client false CRAFT
+one=USE client false RIGHT
+one=USE client false SHIFT
+one=USE client false DROP
+one=USE client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT true
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=SHIFT client false BREAK
+one=SHIFT client false PLACE
+one=SHIFT client false ATTACK
+one=SHIFT client false USE
+one=SHIFT client false EXTRACT
+one=SHIFT client false SORT
+one=SHIFT client false REFILL
+one=SHIFT client false DOUBLE
+one=SHIFT client false CRAFT
+one=SHIFT client false RIGHT
+one=SHIFT client false SHIFT
+one=SHIFT client false DROP
+one=SHIFT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT true
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=SORT client false BREAK
+one=SORT client false PLACE
+one=SORT client false ATTACK
+one=SORT client false USE
+one=SORT client false EXTRACT
+one=SORT client false SORT
+one=SORT client false REFILL
+one=SORT client false DOUBLE
+one=SORT client false CRAFT
+one=SORT client false RIGHT
+one=SORT client false SHIFT
+one=SORT client false DROP
+one=SORT client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK true
+UI DROP false
+UI THROW false
+UI CRAFT false
+one=ATTACK client false BREAK
+one=ATTACK client false PLACE
+one=ATTACK client false ATTACK
+one=ATTACK client false USE
+one=ATTACK client false EXTRACT
+one=ATTACK client false SORT
+one=ATTACK client false REFILL
+one=ATTACK client false DOUBLE
+one=ATTACK client false CRAFT
+one=ATTACK client false RIGHT
+one=ATTACK client false SHIFT
+one=ATTACK client false DROP
+one=ATTACK client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP true
+UI THROW false
+UI CRAFT false
+one=DROP client false BREAK
+one=DROP client false PLACE
+one=DROP client false ATTACK
+one=DROP client false USE
+one=DROP client false EXTRACT
+one=DROP client false SORT
+one=DROP client false REFILL
+one=DROP client false DOUBLE
+one=DROP client false CRAFT
+one=DROP client false RIGHT
+one=DROP client false SHIFT
+one=DROP client false DROP
+one=DROP client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW true
+UI CRAFT false
+one=THROW client false BREAK
+one=THROW client false PLACE
+one=THROW client false ATTACK
+one=THROW client false USE
+one=THROW client false EXTRACT
+one=THROW client false SORT
+one=THROW client false REFILL
+one=THROW client false DOUBLE
+one=THROW client false CRAFT
+one=THROW client false RIGHT
+one=THROW client false SHIFT
+one=THROW client false DROP
+one=THROW client false THROW
+UI BREAK false
+UI PLACE false
+UI EXTRACT false
+UI RIGHT false
+UI DOUBLE false
+UI REFILL false
+UI USE false
+UI SHIFT false
+UI SORT false
+UI ATTACK false
+UI DROP false
+UI THROW false
+UI CRAFT true
+one=CRAFT client false BREAK
+one=CRAFT client false PLACE
+one=CRAFT client false ATTACK
+one=CRAFT client false USE
+one=CRAFT client false EXTRACT
+one=CRAFT client false SORT
+one=CRAFT client false REFILL
+one=CRAFT client false DOUBLE
+one=CRAFT client false CRAFT
+one=CRAFT client false RIGHT
+one=CRAFT client false SHIFT
+one=CRAFT client false DROP
+one=CRAFT client false THROW
+UI BREAK true
+UI PLACE true
+UI EXTRACT true
+UI RIGHT true
+UI DOUBLE true
+UI REFILL true
+UI USE true
+UI SHIFT true
+UI SORT true
+UI ATTACK true
+UI DROP true
+UI THROW true
+UI CRAFT true
+client true BREAK
+client true PLACE
+client true ATTACK
+client true USE
+client true EXTRACT
+client true SORT
+client true REFILL
+client true DOUBLE
+client true CRAFT
+client true RIGHT
+client true SHIFT
+client true DROP
+client true THROW
+single allowed count=7
+whole allowed count=0

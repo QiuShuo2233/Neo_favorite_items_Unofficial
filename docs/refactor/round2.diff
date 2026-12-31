@@ -1,0 +1,2035 @@
+--- a/build.py
++++ b/build.py
+@@ -7,6 +7,7 @@
+ ap.add_argument('libs',help='Java classpath for 1.12.2 libraries, including LWJGL 2 and Log4j API')
+ ap.add_argument('asm',help='ASM and ASM Commons 9.x classpath for build only')
+ ap.add_argument('--test-api',action='store_true',help='Retain a local api.jar for compiling disposable test mods only')
++ap.add_argument('--hook-fixtures',action='store_true',help='Keep mapped method bodies in a local hook-fixtures.jar for testing only')
+ a=ap.parse_args()
+ def run(*args):
+     subprocess.run([str(arg) for arg in args],check=True)
+@@ -26,6 +27,8 @@
+     api=root/'api.jar'
+     run('javac','-proc:none','-cp',a.asm,'-d',root,'Srg.java')
+     run('java','-cp',str(root)+os.pathsep+a.asm,'Srg',tsrg,api,a.client,a.forge)
++    if a.hook_fixtures:
++        run('java','-Dnfi.testBodies=true','-cp',str(root)+os.pathsep+a.asm,'Srg',tsrg,'hook-fixtures.jar',a.client,a.forge)
+     if a.test_api:
+         shutil.copyfile(api,'api.jar')
+     out=root/'classes'
+--- /dev/null
++++ b/src/BogoHooks.java
+@@ -0,0 +1,124 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import org.objectweb.asm.*;
++import org.objectweb.asm.tree.*;
++import static org.objectweb.asm.Opcodes.*;
++
++final class BogoHooks extends HookCode {
++    static boolean shortcut(MethodNode m){
++        if(!(m.name.equals("moveAllItems")||m.name.equals("moveItemStack")||m.name.equals("dropItems"))||
++           (m.access & ACC_STATIC)==0 || !m.desc.equals("("+PLAYER+"Lnet/minecraft/inventory/Container;Lcom/cleanroommc/bogosorter/api/ISlot;" +
++                (m.name.equals("moveItemStack") ? "ZI)V" : "Z)V")))return false;
++        int lists = 0;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode call=(MethodInsnNode)n;
++            if(call.name.equals("getSlots")&&call.owner.endsWith("/SlotGroup")&&call.desc.equals("()Ljava/util/List;")){
++                lists++;
++                InsnList list=new InsnList();list.add(new VarInsnNode(ALOAD,0));list.add(new VarInsnNode(ALOAD,1));
++                list.add(new MethodInsnNode(INVOKESTATIC,HOOK,"shortcut","(Ljava/util/List;"+PLAYER+"Lnet/minecraft/inventory/Container;)Ljava/util/List;",false));
++                m.instructions.insert(n,list);
++            }
++        }
++        m.maxStack+=2;
++        if (lists == 0) return false;
++        if(m.name.equals("moveItemStack"))return add(m,HOOK,"blocked","("+PLAYER+"Lnet/minecraft/inventory/Container;Ljava/lang/Object;)Z",0,false);
++        return true;
++    }
++    static boolean bogoHotbarSwap(MethodNode m,String target){
++        if(!m.name.equals("executeServer")||!m.desc.equals("(Lnet/minecraft/network/NetHandlerPlayServer;)Lcom/cleanroommc/bogosorter/common/network/IPacket;"))return false;
++        InsnList code=new InsnList();LabelNode pass=new LabelNode();
++        code.add(new VarInsnNode(ALOAD,1));
++        for(String field:new String[]{"hotbarIndex","swapIndex"}){
++            code.add(new VarInsnNode(ALOAD,0));
++            code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),field,"I"));
++        }
++        AbstractInsnNode lastWrite = null;
++        for (AbstractInsnNode ins : m.instructions.toArray()) {
++            if (ins instanceof MethodInsnNode && ((MethodInsnNode)ins).name.equals("set")) lastWrite = ins;
++        }
++        if (lastWrite == null) return false;
++        {
++            InsnList done = new InsnList();
++            for (AbstractInsnNode ins : code.toArray()) done.add(ins.clone(null));
++            done.add(new MethodInsnNode(INVOKESTATIC, PKG + "FavoriteMove", "bogo",
++                "(Lnet/minecraft/network/NetHandlerPlayServer;II)V", false));
++            m.instructions.insert(lastWrite, done);
++            m.maxStack += 3;
++        }
++        code.add(new MethodInsnNode(INVOKESTATIC,SERVER,"bogoHotbarSwap","(Lnet/minecraft/network/NetHandlerPlayServer;II)Z",false));
++        code.add(new JumpInsnNode(IFEQ,pass));code.add(new InsnNode(ACONST_NULL));code.add(new InsnNode(ARETURN));
++        code.add(pass);code.add(new FrameNode(F_SAME,0,null,0,null));
++        m.instructions.insert(code);m.maxStack=Math.max(m.maxStack,3);return true;
++    }
++    static boolean bogo(MethodNode m,String target){
++        if(m.name.equals("getSortableSlots")&&m.desc.endsWith(")Ljava/util/List;")){
++            for(AbstractInsnNode n:m.instructions.toArray())if(n.getOpcode()==ARETURN){
++                InsnList code=new InsnList();
++                code.add(new VarInsnNode(ALOAD,0));
++                code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),"player",PLAYER));
++                code.add(new VarInsnNode(ALOAD,0));
++                code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),"container","Lnet/minecraft/inventory/Container;"));
++                code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"sortable","(Ljava/util/List;"+PLAYER+"Lnet/minecraft/inventory/Container;)Ljava/util/List;",false));
++                m.instructions.insertBefore(n,code);
++            }
++            m.maxStack+=2;return true;
++        }
++        if(!m.name.equals("handleRefill")||!m.desc.equals("()Z"))return false;
++        InsnList code=new InsnList();
++        String[] names={"inventory","hotbarIndex","slots"},types={INV,"I","Lit/unimi/dsi/fastutil/ints/IntList;"};
++        for(int i=0;i<3;i++){
++            code.add(new VarInsnNode(ALOAD,0));code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),names[i],types[i]));
++        }
++        code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"refill","("+INV+"ILjava/util/List;)Z",false));
++        LabelNode pass=new LabelNode();code.add(new JumpInsnNode(IFEQ,pass));code.add(new InsnNode(ICONST_0));code.add(new InsnNode(IRETURN));
++        code.add(pass);code.add(new FrameNode(F_SAME,0,null,0,null));m.instructions.insert(code);m.maxStack=Math.max(3,m.maxStack);return true;
++    }
++    // Capture the exact slot at getStackInSlot, including empty locks. Reuse native screen coordinates.
++    static boolean extraHud(MethodNode m) {
++        if (!m.name.equals("render") || (m.access & ACC_STATIC) == 0) return false;
++        for (AbstractInsnNode node : m.instructions.toArray()) {
++            if (!(node instanceof MethodInsnNode) || !(node.getPrevious() instanceof MethodInsnNode)) continue;
++            MethodInsnNode draw = (MethodInsnNode)node;
++            MethodInsnNode read = (MethodInsnNode)node.getPrevious();
++            if (!draw.name.equals("renderHotbarItem") || !draw.desc.equals("(IIF" + PLAYER + STACK + ")V") ||
++                    !read.owner.equals("net/minecraft/entity/player/InventoryPlayer") ||
++                    !(read.name.equals("func_70301_a") || read.name.equals("getStackInSlot")) ||
++                    !read.desc.equals("(I)" + STACK)) continue;
++            int base = m.maxLocals;
++            m.maxLocals += 6;
++            InsnList save = new InsnList();
++            save.add(new InsnNode(DUP));
++            save.add(new VarInsnNode(ISTORE, base + 5));
++            m.instructions.insertBefore(read, save);
++            InsnList args = new InsnList();
++            Type[] types = Type.getArgumentTypes(draw.desc);
++            for (int i = 4; i >= 0; i--) args.add(new VarInsnNode(types[i].getOpcode(ISTORE), base+i));
++            for (int i = 0; i < 5; i++) args.add(new VarInsnNode(types[i].getOpcode(ILOAD), base+i));
++            m.instructions.insertBefore(draw, args);
++            InsnList after = new InsnList();
++            after.add(new VarInsnNode(ILOAD, base));
++            after.add(new VarInsnNode(ILOAD, base+1));
++            after.add(new VarInsnNode(ILOAD, base+5));
++            after.add(new MethodInsnNode(INVOKESTATIC, PKG+"BogoClient", "draw", "(III)V", false));
++            m.instructions.insert(draw, after);
++            m.maxStack++;
++            return true;
++        }
++        return false;
++    }
++
++    static boolean network(MethodNode m, String target) {
++        if (!m.name.equals("sendToServer") || !m.desc.equals("(Lcom/cleanroommc/bogosorter/common/network/IPacket;)V")) return false;
++        for (AbstractInsnNode node : m.instructions.toArray()) {
++            if (!(node instanceof MethodInsnNode)) continue;
++            MethodInsnNode call = (MethodInsnNode)node;
++            if (!call.owner.equals("net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper") ||
++                    !call.name.equals("sendToServer") || !call.desc.equals("(Lnet/minecraftforge/fml/common/network/simpleimpl/IMessage;)V")) continue;
++            m.instructions.set(node, new MethodInsnNode(INVOKESTATIC, PKG + "BogoClient", "send",
++                "(L" + call.owner + ";" + call.desc.substring(1), false));
++            return true;
++        }
++        // Incompatible versions keep the conservative packet check.
++        return add(m, CLIENT, "bogoPacket", "(Ljava/lang/Object;)Z", 0, false);
++    }
++}
+--- a/src/ClickTransformer.java
++++ b/src/ClickTransformer.java
+@@ -2,630 +2,37 @@
+ 
+ import net.minecraft.launchwrapper.IClassTransformer;
+ import org.objectweb.asm.*;
+-import org.objectweb.asm.tree.*;
+-import static org.objectweb.asm.Opcodes.*;
++import org.objectweb.asm.tree.ClassNode;
+ 
+-// Exact descriptors only. Leave the target and all downstream transformations intact.
+ public final class ClickTransformer implements IClassTransformer {
+-    private static final String PKG="mycraft/yuyears/neofavoriteitems/legacy/";
+-    private static final String CLIENT=PKG+"ClickGuard", SERVER=PKG+"ServerLocks";
+-    private static final String STACK="Lnet/minecraft/item/ItemStack;", TYPE="Lnet/minecraft/inventory/ClickType;";
+-    private static final String PLAYER="Lnet/minecraft/entity/player/EntityPlayer;", MP="Lnet/minecraft/entity/player/EntityPlayerMP;";
+-    private static final String GUI="(Lnet/minecraft/inventory/Slot;II"+TYPE+")V";
+-    private static final String PACKET="(Lnet/minecraft/network/play/client/CPacket";
+-    private static boolean match(MethodNode m,String srg,String mcp,String desc){
+-        return (m.name.equals(srg)||m.name.equals(mcp)) && m.desc.equals(desc);
+-    }
+-    private static final String INV="Lnet/minecraft/entity/player/InventoryPlayer;",HOOK=PKG+"InventoryHooks";
+-    // Forestry tops off the player's stacks during EntityItemPickupEvent,
+-    // before vanilla asks InventoryPlayer for a destination. Restrict the
+-    // view to this one scan. Its later backpack pass must see the real items.
+-    private static boolean forestry(MethodNode m){
+-        if((m.access&ACC_STATIC)==0||!m.name.equals("topOffPlayerInventory")
+-            ||!m.desc.equals("("+PLAYER+STACK+")V"))return false;
+-        MethodInsnNode read=null;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode k=(MethodInsnNode)n;
+-            if(k.getOpcode()==INVOKEVIRTUAL&&k.owner.equals("net/minecraft/entity/player/InventoryPlayer")
+-                &&(k.name.equals("func_70301_a")||k.name.equals("getStackInSlot"))&&k.desc.equals("(I)"+STACK)){
+-                if(read!=null)return false;
+-                read=k;
++    @Override public byte[] transform(String raw, String name, byte[] bytes) {
++        if (name == null || bytes == null) return bytes;
++        HookAdapter hook = HookRegistry.get(name);
++        if (hook == null) return bytes;
++        int count = 0;
++        try {
++            // Original input remains intact even if an adapter fails after several edits.
++            ClassNode copy = new ClassNode();
++            new ClassReader(bytes).accept(copy, 0);
++            count = hook.apply(copy);
++            if (count != hook.expected) {
++                HookReport.record(hook, "SIGNATURE_MISMATCH", count, "method count");
++                return bytes;
+             }
++            ClassWriter writer = new ClassWriter(0);
++            copy.accept(writer);
++            byte[] result = writer.toByteArray();
++            HookReport.record(hook, "APPLIED", count, "");
++            System.out.println("[NFI] Click guard installed on " + name + " (" + count + ")");
++            return result;
++        } catch (IllegalStateException mismatch) {
++            HookReport.record(hook, "SIGNATURE_MISMATCH", count, mismatch.getMessage());
++        } catch (IllegalArgumentException ex) {
++            HookReport.record(hook, String.valueOf(ex.getMessage()).contains("Unsupported class file") ?
++                "UNSUPPORTED_VERSION" : "ERROR", count, ex.toString());
++        } catch (RuntimeException | LinkageError ex) {
++            HookReport.record(hook, "ERROR", count, ex.toString());
+         }
+-        if(read==null)return false;
+-        m.instructions.set(read,new MethodInsnNode(INVOKESTATIC,HOOK,"topOffCandidate","("+INV+"I)"+STACK,false));
+-        return true;
+-    }
+-    private static boolean ground(MethodNode m){
+-        if(!match(m,"func_70100_b_","onCollideWithPlayer","("+PLAYER+")V"))return false;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode call=(MethodInsnNode)n;
+-            if(call.getOpcode()==INVOKEVIRTUAL && call.owner.equals("net/minecraft/entity/player/InventoryPlayer")
+-                && (call.name.equals("func_70441_a")||call.name.equals("addItemStackToInventory"))
+-                && call.desc.equals("("+STACK+")Z")){
+-                m.instructions.set(call,new MethodInsnNode(INVOKESTATIC,HOOK,"pickup","("+INV+STACK+")Z",false));
+-                return true;
+-            }
+-        }
+-        return false;
+-    }
+-    private static boolean inventory(MethodNode m){
+-        if (match(m, "func_184430_d", "pickItem", "(I)V"))
+-            return add(m, SORTER, "blockPick", "(" + INV + "I)Z", 0, false);
+-        if (match(m, "func_184434_a", "setPickedItemStack", "(" + STACK + ")V"))
+-            return add(m, SORTER, "blockCreativePick", "(" + INV + STACK + ")Z", 0, false);
+-        if(match(m,"func_191973_d","addResource","(I"+STACK+")I")){
+-            // This method returns the uninserted count, not a success flag.
+-            InsnList code=new InsnList();LabelNode pass=new LabelNode();
+-            code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ILOAD,1));code.add(new VarInsnNode(ALOAD,2));
+-            code.add(new MethodInsnNode(INVOKESTATIC,PKG+"UseGuard","rejectExplicit","("+INV+"I"+STACK+")Z",false));
+-            code.add(new JumpInsnNode(IFEQ,pass));code.add(new VarInsnNode(ALOAD,2));
+-            code.add(new MethodInsnNode(INVOKEVIRTUAL,"net/minecraft/item/ItemStack","func_190916_E","()I",false));
+-            code.add(new InsnNode(IRETURN));code.add(pass);code.add(new FrameNode(F_SAME,0,null,0,null));
+-            m.instructions.insert(code);m.maxStack=Math.max(m.maxStack,3);return true;
+-        }
+-        if(match(m,"func_70436_m","dropAllItems","()V")){
+-            for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-                MethodInsnNode call=(MethodInsnNode)n;
+-                if(!call.name.equals("func_190926_b")&&!call.name.equals("isEmpty"))continue;
+-                if(n.getPrevious().getOpcode()!=ALOAD||n.getNext().getOpcode()!=IFNE)continue;
+-                InsnList code=new InsnList();
+-                code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ALOAD,((VarInsnNode)n.getPrevious()).var));
+-                code.add(new MethodInsnNode(INVOKESTATIC,PKG+"DeathGuard","skip","(Z"+INV+STACK+")Z",false));
+-                m.instructions.insert(n,code);m.maxStack+=2;return true;
+-            }
+-            return false;
+-        }
+-        if(match(m,"func_70432_d","storeItemStack","("+STACK+")I")){
+-            for(AbstractInsnNode n:m.instructions.toArray())if(n.getOpcode()==IRETURN){
+-                InsnList code=new InsnList();
+-                code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ALOAD,1));code.add(new InsnNode(ICONST_0));
+-                code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"choose","(I"+INV+STACK+"Z)I",false));
+-                m.instructions.insertBefore(n,code);
+-            }
+-            m.maxStack+=3;return true;
+-        }
+-        boolean fixed=match(m,"func_191971_c","add","(I"+STACK+")Z");
+-        if(fixed)access(m,"rejectExplicit","("+INV+"I"+STACK+")Z",IRETURN);
+-        int arg=match(m,"func_70452_e","storePartialItemStack","("+STACK+")I")?1:
+-            (match(m,"func_191971_c","add","(I"+STACK+")Z")||match(m,"func_191975_a","placeItemBackInInventory","(Lnet/minecraft/world/World;"+STACK+")V"))?2:0;
+-        if(arg==0)return false;
+-        int count=fixed?1:0;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode call=(MethodInsnNode)n;
+-            boolean empty=call.name.equals("func_70447_i")||call.name.equals("getFirstEmptyStack");
+-            if(!empty)continue;
+-            if(!call.owner.equals("net/minecraft/entity/player/InventoryPlayer")||!call.desc.endsWith(")I"))continue;
+-            InsnList code=new InsnList();
+-            code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ALOAD,arg));code.add(new InsnNode(empty?ICONST_1:ICONST_0));
+-            code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"choose","(I"+INV+STACK+"Z)I",false));
+-            m.instructions.insert(n,code);count++;
+-        }
+-        m.maxStack+=3;return count>0;
+-    }
+-    // The two passes of mergeItemStack share the existing loop continuation labels.
+-    private static boolean collect(MethodNode m){
+-        if(!match(m,"func_184996_a","slotClick","(II"+TYPE+PLAYER+")"+STACK))return false;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode k=(MethodInsnNode)n;
+-            if((k.name.equals("func_94530_a")||k.name.equals("canMergeSlot"))&&k.desc.equals("("+STACK+"Lnet/minecraft/inventory/Slot;)Z")){
+-                m.instructions.insertBefore(n,new VarInsnNode(ALOAD,4));
+-                m.instructions.set(n,new MethodInsnNode(INVOKESTATIC,HOOK,"collect","(Lnet/minecraft/inventory/Container;"+STACK+"Lnet/minecraft/inventory/Slot;"+PLAYER+")Z",false));
+-                m.maxStack++;return true;
+-            }
+-        }
+-        return false;
+-    }
+-    private static boolean merge(MethodNode m){
+-        if(!match(m,"func_75135_a","mergeItemStack","("+STACK+"IIZ)Z"))return false;
+-        int count=0;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode call=(MethodInsnNode)n;
+-            if(!call.name.equals("func_75211_c")&&!call.name.equals("getStack"))continue;
+-            if(!(n.getPrevious() instanceof VarInsnNode)||n.getPrevious().getOpcode()!=ALOAD)continue;
+-            AbstractInsnNode store=n.getNext();
+-            if(store==null||store.getOpcode()!=ASTORE)continue;
+-            AbstractInsnNode check=store.getNext();
+-            for(int j=0;j<10&&check!=null&&!(check instanceof JumpInsnNode);j++)check=check.getNext();
+-            if(!(check instanceof JumpInsnNode)||check.getOpcode()!=(count==0?IFNE:IFEQ))continue;
+-            InsnList code=new InsnList();
+-            code.add(new VarInsnNode(ALOAD,((VarInsnNode)n.getPrevious()).var));code.add(new VarInsnNode(ALOAD,1));
+-            code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"skip","(Lnet/minecraft/inventory/Slot;"+STACK+")Z",false));
+-            code.add(new JumpInsnNode(IFNE,((JumpInsnNode)check).label));m.instructions.insert(store,code);
+-            count++;
+-        }
+-        if(count!=2)throw new IllegalStateException("Unrecognized merge loop");
+-        m.maxStack+=2;return true;
+-    }
+-    private static boolean euMerge(MethodNode m){
+-        if(!m.name.equals("mergeItemStack")||!m.desc.equals("("+STACK+"Lfi/dy/masa/enderutilities/inventory/container/base/MergeSlotRange;ZZ)"+STACK))return false;
+-        int matches=0;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode k=(MethodInsnNode)n;
+-            if(!k.name.equals("getSlotItemHandler")||!k.desc.startsWith("(I)L"))continue;
+-            InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));
+-            code.add(new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","destination","(Lnet/minecraft/inventory/Slot;Lnet/minecraft/inventory/Container;)Lnet/minecraft/inventory/Slot;",false));
+-            code.add(new TypeInsnNode(CHECKCAST,Type.getReturnType(k.desc).getInternalName()));
+-            m.instructions.insert(n,code);matches++;
+-        }
+-        if(matches!=2)throw new IllegalStateException("EU merge passes "+matches);
+-        m.maxStack++;return true;
+-    }
+-    private static boolean shortcut(MethodNode m){
+-        if(!(m.name.equals("moveAllItems")||m.name.equals("moveItemStack")||m.name.equals("dropItems"))||
+-           !m.desc.startsWith("("+PLAYER+"Lnet/minecraft/inventory/Container;Lcom/cleanroommc/bogosorter/api/ISlot;"))return false;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode call=(MethodInsnNode)n;
+-            if(call.name.equals("getSlots")&&call.owner.endsWith("/SlotGroup")&&call.desc.equals("()Ljava/util/List;")){
+-                InsnList list=new InsnList();list.add(new VarInsnNode(ALOAD,0));list.add(new VarInsnNode(ALOAD,1));
+-                list.add(new MethodInsnNode(INVOKESTATIC,HOOK,"shortcut","(Ljava/util/List;"+PLAYER+"Lnet/minecraft/inventory/Container;)Ljava/util/List;",false));
+-                m.instructions.insert(n,list);
+-            }
+-        }
+-        m.maxStack+=2;
+-        if(m.name.equals("moveItemStack"))return add(m,HOOK,"blocked","("+PLAYER+"Lnet/minecraft/inventory/Container;Ljava/lang/Object;)Z",0,false);
+-        return true;
+-    }
+-    private static boolean bogoHotbarSwap(MethodNode m,String target){
+-        if(!m.name.equals("executeServer")||!m.desc.equals("(Lnet/minecraft/network/NetHandlerPlayServer;)Lcom/cleanroommc/bogosorter/common/network/IPacket;"))return false;
+-        InsnList code=new InsnList();LabelNode pass=new LabelNode();
+-        code.add(new VarInsnNode(ALOAD,1));
+-        for(String field:new String[]{"hotbarIndex","swapIndex"}){
+-            code.add(new VarInsnNode(ALOAD,0));
+-            code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),field,"I"));
+-        }
+-        AbstractInsnNode lastWrite = null;
+-        for (AbstractInsnNode ins : m.instructions.toArray()) {
+-            if (ins instanceof MethodInsnNode && ((MethodInsnNode)ins).name.equals("set")) lastWrite = ins;
+-        }
+-        if (lastWrite != null) {
+-            InsnList done = new InsnList();
+-            for (AbstractInsnNode ins : code.toArray()) done.add(ins.clone(null));
+-            done.add(new MethodInsnNode(INVOKESTATIC, PKG + "FavoriteMove", "bogo",
+-                "(Lnet/minecraft/network/NetHandlerPlayServer;II)V", false));
+-            m.instructions.insert(lastWrite, done);
+-            m.maxStack += 3;
+-        }
+-        code.add(new MethodInsnNode(INVOKESTATIC,SERVER,"bogoHotbarSwap","(Lnet/minecraft/network/NetHandlerPlayServer;II)Z",false));
+-        code.add(new JumpInsnNode(IFEQ,pass));code.add(new InsnNode(ACONST_NULL));code.add(new InsnNode(ARETURN));
+-        code.add(pass);code.add(new FrameNode(F_SAME,0,null,0,null));
+-        m.instructions.insert(code);m.maxStack=Math.max(m.maxStack,3);return true;
+-    }
+-    private static boolean bogo(MethodNode m,String target){
+-        if(m.name.equals("getSortableSlots")&&m.desc.endsWith(")Ljava/util/List;")){
+-            for(AbstractInsnNode n:m.instructions.toArray())if(n.getOpcode()==ARETURN){
+-                InsnList code=new InsnList();
+-                code.add(new VarInsnNode(ALOAD,0));
+-                code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),"player",PLAYER));
+-                code.add(new VarInsnNode(ALOAD,0));
+-                code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),"container","Lnet/minecraft/inventory/Container;"));
+-                code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"sortable","(Ljava/util/List;"+PLAYER+"Lnet/minecraft/inventory/Container;)Ljava/util/List;",false));
+-                m.instructions.insertBefore(n,code);
+-            }
+-            m.maxStack+=2;return true;
+-        }
+-        if(!m.name.equals("handleRefill")||!m.desc.equals("()Z"))return false;
+-        InsnList code=new InsnList();
+-        String[] names={"inventory","hotbarIndex","slots"},types={INV,"I","Lit/unimi/dsi/fastutil/ints/IntList;"};
+-        for(int i=0;i<3;i++){
+-            code.add(new VarInsnNode(ALOAD,0));code.add(new FieldInsnNode(GETFIELD,target.replace('.','/'),names[i],types[i]));
+-        }
+-        code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"refill","("+INV+"ILjava/util/List;)Z",false));
+-        LabelNode pass=new LabelNode();code.add(new JumpInsnNode(IFEQ,pass));code.add(new InsnNode(ICONST_0));code.add(new InsnNode(IRETURN));
+-        code.add(pass);code.add(new FrameNode(F_SAME,0,null,0,null));m.instructions.insert(code);m.maxStack=Math.max(3,m.maxStack);return true;
+-    }
+-    private static boolean access(MethodNode m,String hook,String args,int result){
+-        InsnList pre=new InsnList();int n=0;
+-        for(Type arg:Type.getArgumentTypes(args))pre.add(new VarInsnNode(arg.getOpcode(ILOAD),n++));
+-        pre.add(new MethodInsnNode(INVOKESTATIC,PKG+"UseGuard",hook,args,false));
+-        LabelNode pass=new LabelNode();pre.add(new JumpInsnNode(IFEQ,pass));
+-        if(result==ARETURN){
+-            if(hook.equals("insert"))pre.add(new VarInsnNode(ALOAD,2));
+-            else if(hook.equals("extract"))pre.add(new FieldInsnNode(GETSTATIC,"net/minecraft/item/ItemStack","field_190927_a",STACK));
+-            else pre.add(new InsnNode(ACONST_NULL));
+-        }else if(result==IRETURN)pre.add(new InsnNode(ICONST_0));
+-        pre.add(new InsnNode(result));pre.add(pass);pre.add(new FrameNode(F_SAME,0,null,0,null));
+-        m.instructions.insert(pre);m.maxStack=Math.max(m.maxStack,n);return true;
+-    }
+-    // Bind before EU composes its enabled sections, so original card indices survive.
+-    private static boolean handy(MethodNode m){
+-        String mod="Lnet/minecraftforge/items/IItemHandlerModifiable;",handler="Lnet/minecraftforge/items/IItemHandler;";
+-        int sorts=0,players=0,bags=0;
+-        for(AbstractInsnNode n:m.instructions.toArray()){
+-            if(n instanceof MethodInsnNode){
+-                MethodInsnNode k=(MethodInsnNode)n;
+-                if(k.name.equals("getWrappedEnabledInv")&&k.desc.equals("("+STACK+mod+")"+handler)){
+-                    InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));
+-                    code.add(new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","bag","("+mod+PLAYER+")"+mod,false));
+-                    m.instructions.insertBefore(n,code);bags++;
+-                }else if(k.name.equals("sortInventoryWithinRange")){
+-                    m.instructions.insertBefore(n,new VarInsnNode(ALOAD,0));
+-                    m.instructions.set(n,new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","sort","("+mod+"Ljava/lang/Object;"+PLAYER+")V",false));sorts++;
+-                }
+-            }else if(sorts==0&&n instanceof VarInsnNode&&n.getOpcode()==ALOAD&&((VarInsnNode)n).var==9){
+-                InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));
+-                code.add(new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","player","("+handler+PLAYER+")"+handler,false));
+-                m.instructions.insert(n,code);players++;
+-            }
+-        }
+-        if(sorts!=2||players!=8||bags!=1)throw new IllegalStateException("EU layout "+sorts+"/"+players+"/"+bags);
+-        m.maxStack+=2;return add(m,SERVER,"handy","("+PLAYER+"II)Z",0,false);
+-    }
+-    // Supergiant groups by SlotSemantic. Keep its own iteration, validity
+-    // checks, storage/energy logic and native disabled-slot protection.
+-    private static boolean supergiant(MethodNode m){
+-        // Filter the shared candidate list before storage extraction, for both
+-        // physical slots and virtual terminal entries. Keep AE's own validation.
+-        if(match(m,"getQuickMoveDestinationSlots","getQuickMoveDestinationSlots","("+STACK+"Z)Ljava/util/List;")){
+-            for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-                MethodInsnNode call=(MethodInsnNode)n;
+-                if(!call.name.equals("isValidQuickMoveDestination")||
+-                    !call.desc.equals("(Lnet/minecraft/inventory/Slot;"+STACK+"Z)Z"))continue;
+-                // Save the candidate and stack without assuming any local variable layout.
+-                int flag=m.maxLocals++;
+-                InsnList save=new InsnList();
+-                save.add(new VarInsnNode(ISTORE,flag));
+-                save.add(new InsnNode(DUP2_X1));
+-                save.add(new VarInsnNode(ILOAD,flag));
+-                m.instructions.insertBefore(n,save);
+-                m.instructions.insert(n,new MethodInsnNode(INVOKESTATIC,HOOK,"validDestination",
+-                    "(Lnet/minecraft/inventory/Slot;"+STACK+"Z)Z",false));
+-                m.maxStack+=2;
+-                return true;
+-            }
+-        }
+-        if(!match(m,"doAction","doAction","("+MP+"Lae2/helpers/InventoryAction;IJ)V"))return false;
+-        int checks=0;
+-        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
+-            MethodInsnNode call=(MethodInsnNode)n;
+-            if(call.getOpcode()!=INVOKEVIRTUAL||!call.owner.equals("ae2/container/AEBaseContainer")
+-                ||!call.name.equals("isValidQuickMoveSource")
+-                ||!call.desc.equals("(Lnet/minecraft/inventory/Slot;"+PLAYER+")Z"))continue;
+-            // [container,slot,player] -> [slot,player,container,slot,player]
+-            m.instructions.insertBefore(n,new InsnNode(DUP2_X1));
+-            m.instructions.insert(n,new MethodInsnNode(INVOKESTATIC,SERVER,"aeSource",
+-                "(Lnet/minecraft/inventory/Slot;"+PLAYER+"Z)Z",false));
+-            checks++;
+-        }
+-        if(checks==0)return false;
+-        m.maxStack+=2;
+-        return true;
+-    }
+-
+-    private static final String SORTER = PKG + "SorterCompat";
+-    private static final String HANDLER = "Lnet/minecraftforge/items/IItemHandler;";
+-    private static final String SECTION = "Linvtweaks/api/container/ContainerSection;";
+-
+-    private static void scopeClick(MethodNode method) {
+-        for (AbstractInsnNode ins : method.instructions.toArray()) {
+-            if (!(ins instanceof MethodInsnNode)) continue;
+-            MethodInsnNode call = (MethodInsnNode)ins;
+-            if (call.getOpcode() != INVOKEVIRTUAL || !call.owner.equals("net/minecraft/inventory/Container")
+-                || !call.name.equals("func_184996_a") || !call.desc.equals("(II" + TYPE + PLAYER + ")" + STACK)) continue;
+-            method.instructions.set(ins, new MethodInsnNode(INVOKESTATIC, PKG + "InventoryOperation", "click",
+-                "(Lnet/minecraft/inventory/Container;" + call.desc.substring(1), false));
+-        }
+-    }
+-
+-    private static void aeOwner(ClassNode c) {
+-        for (Object field : c.fields) {
+-            FieldNode f = (FieldNode)field;
+-            if (!f.name.equals("inventory") || !f.desc.equals(INV)) continue;
+-            c.interfaces.add(PKG + "InventoryOperation$PlayerView");
+-            MethodVisitor mv = c.visitMethod(ACC_PUBLIC | ACC_SYNTHETIC, "nfi152$owner", "()" + INV, null, null);
+-            mv.visitCode();
+-            mv.visitVarInsn(ALOAD, 0);
+-            mv.visitFieldInsn(GETFIELD, c.name, f.name, INV);
+-            mv.visitInsn(ARETURN);
+-            mv.visitMaxs(1, 1);
+-            mv.visitEnd();
+-            return;
+-        }
+-    }
+-
+-    private static boolean quarkSwap(MethodNode m, boolean offhand) {
+-        String args = offhand ? "(" + PLAYER + "I)" : "(Lnet/minecraft/inventory/IInventory;II)";
+-        if (!m.name.equals(offhand ? "switchItems" : "swap") || !m.desc.equals(args + "V")) return false;
+-        int writes = 0;
+-        for (AbstractInsnNode ins : m.instructions.toArray()) {
+-            if (!(ins instanceof MethodInsnNode)) continue;
+-            MethodInsnNode call = (MethodInsnNode)ins;
+-            if (!call.name.equals("func_70299_a") || !call.desc.equals("(I" + STACK + ")V") || ++writes != 2) continue;
+-            InsnList done = new InsnList();
+-            done.add(new VarInsnNode(ALOAD, offhand ? 0 : 1));
+-            done.add(new VarInsnNode(ILOAD, offhand ? 1 : 2));
+-            if (!offhand) done.add(new VarInsnNode(ILOAD, 3));
+-            done.add(new MethodInsnNode(INVOKESTATIC, PKG + "FavoriteMove", offhand ? "offhand" : "swapped", args + "V", false));
+-            m.instructions.insert(ins, done);
+-            m.maxStack = Math.max(m.maxStack, 3);
+-        }
+-        return add(m, SORTER, offhand ? "offhand" : "hotbar", args + "Z", offhand ? 0 : 1, false);
+-    }
+-
+-    private static boolean quarkRange(MethodNode m) {
+-        if (!m.name.equals("sortInventory") || !m.desc.equals("(" + HANDLER + "II)V")) return false;
+-        String range = SORTER + "$Range";
+-        InsnList code = new InsnList();
+-        code.add(new VarInsnNode(ALOAD, 0));
+-        code.add(new VarInsnNode(ILOAD, 1));
+-        code.add(new VarInsnNode(ILOAD, 2));
+-        code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "range", "(" + HANDLER + "II)L" + range + ";", false));
+-        code.add(new InsnNode(DUP));
+-        code.add(new FieldInsnNode(GETFIELD, range, "handler", HANDLER));
+-        code.add(new VarInsnNode(ASTORE, 0));
+-        code.add(new InsnNode(DUP));
+-        code.add(new FieldInsnNode(GETFIELD, range, "start", "I"));
+-        code.add(new VarInsnNode(ISTORE, 1));
+-        code.add(new FieldInsnNode(GETFIELD, range, "end", "I"));
+-        code.add(new VarInsnNode(ISTORE, 2));
+-        m.instructions.insert(code);
+-        m.maxStack = Math.max(m.maxStack, 3);
+-        return true;
+-    }
+-
+-    private static boolean quarkDropoff(MethodNode m, String target) {
+-        if (!m.name.equals("insert") || !m.desc.equals("(" + STACK + "Lvazkii/quark/base/handler/DropoffHandler$DropoffPredicate;)" + STACK)) return false;
+-        InsnList code = new InsnList();
+-        code.add(new VarInsnNode(ALOAD, 0));
+-        code.add(new FieldInsnNode(GETFIELD, target.replace('.', '/'), "player", PLAYER));
+-        code.add(new VarInsnNode(ALOAD, 1));
+-        code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "dropoff", "(" + PLAYER + STACK + ")Z", false));
+-        LabelNode pass = new LabelNode();
+-        code.add(new JumpInsnNode(IFEQ, pass));
+-        code.add(new VarInsnNode(ALOAD, 1));
+-        code.add(new InsnNode(ARETURN));
+-        code.add(pass);
+-        code.add(new FrameNode(F_SAME, 0, null, 0, null));
+-        m.instructions.insert(code);
+-        m.maxStack = Math.max(m.maxStack, 2);
+-        return true;
+-    }
+-
+-    private static boolean invTweaks(MethodNode m, String target) {
+-        String owner = target.replace('.', '/');
+-        if (m.name.equals("getFirstEmptyIndex") && m.desc.equals("(" + SECTION + ")I")) {
+-            for (AbstractInsnNode n : m.instructions.toArray()) if (n.getOpcode() == IRETURN) {
+-                InsnList code = new InsnList();
+-                code.add(new VarInsnNode(ALOAD, 0));
+-                code.add(new VarInsnNode(ALOAD, 0));
+-                code.add(new FieldInsnNode(GETFIELD, owner, "slotRefs", "Ljava/util/Map;"));
+-                code.add(new VarInsnNode(ALOAD, 1));
+-                code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "nextEmpty", "(ILjava/lang/Object;Ljava/util/Map;Ljava/lang/Object;)I", false));
+-                m.instructions.insertBefore(n, code);
+-            }
+-            m.maxStack = Math.max(m.maxStack, 4);
+-            return true;
+-        }
+-        String prefix = "(" + SECTION + "I" + SECTION + "I";
+-        if (!(m.name.equals("move") && m.desc.equals(prefix + ")Z")) &&
+-            !(m.name.equals("moveSome") && m.desc.equals(prefix + "I)Z"))) return false;
+-        InsnList code = new InsnList();
+-        code.add(new VarInsnNode(ALOAD, 0));
+-        code.add(new FieldInsnNode(GETFIELD, owner, "slotRefs", "Ljava/util/Map;"));
+-        for (int i = 1; i <= 4; i++) code.add(new VarInsnNode((i & 1) == 1 ? ALOAD : ILOAD, i));
+-        code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "blockMove", "(Ljava/util/Map;Ljava/lang/Object;ILjava/lang/Object;I)Z", false));
+-        LabelNode pass = new LabelNode();
+-        code.add(new JumpInsnNode(IFEQ, pass));
+-        code.add(new InsnNode(ICONST_0));
+-        code.add(new InsnNode(IRETURN));
+-        code.add(pass);
+-        code.add(new FrameNode(F_SAME, 0, null, 0, null));
+-        m.instructions.insert(code);
+-        m.maxStack = Math.max(m.maxStack, 5);
+-        return true;
+-    }
+-
+-    // Capture the exact slot at getStackInSlot, including empty locks. Reuse native screen coordinates.
+-    private static boolean extraHud(MethodNode m) {
+-        if (!m.name.equals("render") || (m.access & ACC_STATIC) == 0) return false;
+-        for (AbstractInsnNode node : m.instructions.toArray()) {
+-            if (!(node instanceof MethodInsnNode) || !(node.getPrevious() instanceof MethodInsnNode)) continue;
+-            MethodInsnNode draw = (MethodInsnNode)node;
+-            MethodInsnNode read = (MethodInsnNode)node.getPrevious();
+-            if (!draw.name.equals("renderHotbarItem") || !draw.desc.equals("(IIF" + PLAYER + STACK + ")V") ||
+-                    !read.owner.equals("net/minecraft/entity/player/InventoryPlayer") ||
+-                    !(read.name.equals("func_70301_a") || read.name.equals("getStackInSlot")) ||
+-                    !read.desc.equals("(I)" + STACK)) continue;
+-            int base = m.maxLocals;
+-            m.maxLocals += 6;
+-            InsnList save = new InsnList();
+-            save.add(new InsnNode(DUP));
+-            save.add(new VarInsnNode(ISTORE, base + 5));
+-            m.instructions.insertBefore(read, save);
+-            InsnList args = new InsnList();
+-            Type[] types = Type.getArgumentTypes(draw.desc);
+-            for (int i = 4; i >= 0; i--) args.add(new VarInsnNode(types[i].getOpcode(ISTORE), base+i));
+-            for (int i = 0; i < 5; i++) args.add(new VarInsnNode(types[i].getOpcode(ILOAD), base+i));
+-            m.instructions.insertBefore(draw, args);
+-            InsnList after = new InsnList();
+-            after.add(new VarInsnNode(ILOAD, base));
+-            after.add(new VarInsnNode(ILOAD, base+1));
+-            after.add(new VarInsnNode(ILOAD, base+5));
+-            after.add(new MethodInsnNode(INVOKESTATIC, PKG+"BogoClient", "draw", "(III)V", false));
+-            m.instructions.insert(draw, after);
+-            m.maxStack++;
+-            return true;
+-        }
+-        return false;
+-    }
+-
+-    private static boolean apply(MethodNode m,String target){
+-        switch(target){
+-        case "yalter.mousetweaks.Main":
+-            return m.name.equals("onMouseInput") && m.desc.equals("()V") &&
+-                add(m, CLIENT, "capturingMouse", "()Z", 0, false);
+-        case "ae2.util.inv.PlayerInternalInventory":
+-            return m.name.equals("setItemDirect") && m.desc.equals("(I" + STACK + ")V") &&
+-                access(m, "write", "(Ljava/lang/Object;I" + STACK + ")Z", RETURN);
+-        case "vazkii.quark.base.handler.SortingHandler": return quarkRange(m);
+-        case "vazkii.quark.base.handler.DropoffHandler$Dropoff": return quarkDropoff(m, target);
+-        case "vazkii.quark.management.feature.FToSwitchItems":
+-            return quarkSwap(m, true);
+-        case "vazkii.quark.base.network.message.MessageChangeHotbar":
+-            return quarkSwap(m, false);
+-        case "invtweaks.InvTweaksHandlerSorting":
+-            if (!m.name.equals("sort") || !m.desc.equals("()V")) return false;
+-            InsnList freeze = new InsnList();
+-            freeze.add(new VarInsnNode(ALOAD, 0));
+-            freeze.add(new MethodInsnNode(INVOKESTATIC, SORTER, "freeze", "(Ljava/lang/Object;)V", false));
+-            m.instructions.insert(freeze);
+-            m.maxStack = Math.max(m.maxStack, 1);
+-            return true;
+-        case "invtweaks.container.DirectContainerManager":
+-        case "invtweaks.container.MirroredContainerManager": return invTweaks(m, target);
+-        case "ae2.api.inventories.InternalInventory":
+-        case "net.minecraftforge.items.wrapper.InvWrapper":
+-            if (m.name.equals("setStackInSlot") && m.desc.equals("(I" + STACK + ")V"))
+-                return access(m, "write", "(Ljava/lang/Object;I" + STACK + ")Z", RETURN);
+-            if(match(m,"insertItem","insertItem","(I"+STACK+"Z)"+STACK))return access(m,"insert","(Ljava/lang/Object;I"+STACK+")Z",ARETURN);
+-            if(match(m,"extractItem","extractItem","(IIZ)"+STACK))return access(m,"extract","(Ljava/lang/Object;I)Z",ARETURN);
+-            return false;
+-        case "net.minecraft.item.ItemStack":
+-            if(match(m,"func_96631_a","attemptDamageItem","(ILjava/util/Random;"+MP+")Z"))return access(m,"wear","(Ljava/lang/Object;)Z",IRETURN);
+-            if(match(m,"func_77982_d","setTagCompound","(Lnet/minecraft/nbt/NBTTagCompound;)V"))return access(m,"data","(Ljava/lang/Object;)Z",RETURN);
+-            return false;
+-        case "net.minecraftforge.energy.EnergyStorage":
+-            if(match(m,"receiveEnergy","receiveEnergy","(IZ)I"))return access(m,"charge","(Ljava/lang/Object;)Z",IRETURN);
+-            if(match(m,"extractEnergy","extractEnergy","(IZ)I"))return access(m,"power","(Ljava/lang/Object;)Z",IRETURN);
+-            return false;
+-        case "net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack":
+-            if((m.name.equals("drain")&&m.desc.endsWith(")Lnet/minecraftforge/fluids/FluidStack;"))||m.name.equals("fill")&&m.desc.endsWith(")I")){
+-                boolean ok=access(m,"fluid","(Ljava/lang/Object;)Z",m.name.equals("fill")?IRETURN:ARETURN);
+-                m.instructions.insert(m.instructions.getFirst(),new FieldInsnNode(GETFIELD,target.replace('.','/'),"container",STACK));return ok;
+-            }
+-            return false;
+-
+-        case "forestry.storage.PickupHandlerStorage":return forestry(m);
+-        case "net.minecraft.entity.item.EntityItem":return ground(m);
+-        case "net.minecraft.entity.player.InventoryPlayer":return inventory(m);
+-        case "net.minecraft.inventory.Container":return merge(m)||collect(m);
+-        case "fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities":return euMerge(m);
+-        case "com.cleanroommc.bogosorter.ShortcutHandler":return shortcut(m);
+-        case "com.cleanroommc.bogosorter.common.HotbarSwap": return extraHud(m);
+-        case "com.cleanroommc.bogosorter.common.network.NetworkHandler":
+-            if (!m.name.equals("sendToServer") || !m.desc.equals("(Lcom/cleanroommc/bogosorter/common/network/IPacket;)V")) return false;
+-            for (AbstractInsnNode node : m.instructions.toArray()) {
+-                if (!(node instanceof MethodInsnNode)) continue;
+-                MethodInsnNode call = (MethodInsnNode)node;
+-                if (!call.owner.equals("net/minecraftforge/fml/common/network/simpleimpl/SimpleNetworkWrapper") ||
+-                        !call.name.equals("sendToServer") || !call.desc.equals("(Lnet/minecraftforge/fml/common/network/simpleimpl/IMessage;)V")) continue;
+-                m.instructions.set(node, new MethodInsnNode(INVOKESTATIC, PKG + "BogoClient", "send",
+-                    "(L" + call.owner + ";" + call.desc.substring(1), false));
+-                return true;
+-            }
+-            // Incompatible versions keep the conservative packet check.
+-            return add(m, CLIENT, "bogoPacket", "(Ljava/lang/Object;)Z", 0, false);
+-        case "com.cleanroommc.bogosorter.common.network.CHotbarSwap":return bogoHotbarSwap(m,target);
+-        case "com.cleanroommc.bogosorter.common.refill.RefillHandler":return bogo(m,target);
+-        case "com.cleanroommc.bogosorter.common.sort.SortHandler":return bogo(m,target);
+-
+-        case "net.minecraft.client.multiplayer.PlayerControllerMP":
+-            if (m.name.equals("func_187098_a")) scopeClick(m);
+-            if(match(m,"func_187098_a","windowClick","(III"+TYPE+PLAYER+")"+STACK))
+-                return add(m,CLIENT,"window","(III"+TYPE+PLAYER+")Z",1,true);
+-            if(match(m,"func_78761_a","sendSlotPacket","("+STACK+"I)V"))
+-                return add(m,CLIENT,"creative","("+STACK+"I)Z",1,false);
+-            break;
+-        case "net.minecraft.network.NetHandlerPlayServer":
+-            if (m.name.equals("func_147351_a")) scopeClick(m);
+-            if(match(m,"func_194308_a","func_194308_a",PACKET+"PlaceRecipe;)V") || match(m,"func_147351_a","processClickWindow",PACKET+"ClickWindow;)V") ||
+-               match(m,"func_147344_a","processCreativeInventoryAction",PACKET+"CreativeInventoryAction;)V") ||
+-               match(m,"func_147345_a","processPlayerDigging",PACKET+"PlayerDigging;)V"))
+-                return add(m,SERVER,"packet","(Lnet/minecraft/network/NetHandlerPlayServer;Ljava/lang/Object;)Z",0,false);
+-            break;
+-        case "ae2.container.AEBaseContainer":return supergiant(m);
+-        case "appeng.container.AEBaseContainer":
+-            if(match(m,"doAction","doAction","("+MP+"Lappeng/helpers/InventoryAction;IJ)V"))
+-                return add(m,SERVER,"ae","(Lnet/minecraft/inventory/Container;"+MP+"Ljava/lang/Object;I)Z",0,false);
+-            break;
+-        case "fi.dy.masa.enderutilities.item.ItemHandyBag":
+-            if((m.access&ACC_STATIC)!=0 && match(m,"performGuiAction","performGuiAction","("+PLAYER+"II)V"))
+-                return handy(m);
+-            break;
+-        default:
+-            if(match(m,"func_184098_a","handleMouseClick",GUI))
+-                return add(m,CLIENT,"gui","(Lnet/minecraft/client/gui/inventory/GuiContainer;"+GUI.substring(1,GUI.length()-1)+"Z",0,false);
+-        }
+-        return false;
+-    }
+-    private static boolean add(MethodNode m,String owner,String hook,String desc,int local,boolean returnsStack){
+-        for(AbstractInsnNode i=m.instructions.getFirst();i!=null;i=i.getNext())
+-            if(i instanceof MethodInsnNode && owner.equals(((MethodInsnNode)i).owner)&&hook.equals(((MethodInsnNode)i).name))return false;
+-        InsnList code=new InsnList();
+-        for(Type arg:Type.getArgumentTypes(desc))code.add(new VarInsnNode(arg.getOpcode(ILOAD),local++));
+-        code.add(new MethodInsnNode(INVOKESTATIC,owner,hook,desc,false));
+-        LabelNode pass=new LabelNode();
+-        code.add(new JumpInsnNode(IFEQ,pass));
+-        if(returnsStack)code.add(new FieldInsnNode(GETSTATIC,"net/minecraft/item/ItemStack","field_190927_a",STACK));
+-        code.add(new InsnNode(returnsStack?ARETURN:RETURN));
+-        code.add(pass);
+-        code.add(new FrameNode(F_SAME,0,null,0,null));
+-        m.instructions.insert(code);
+-        m.maxStack=Math.max(m.maxStack,local);
+-        return true;
+-    }
+-    public byte[] transform(String raw,String name,byte[] bytes){
+-        if(bytes==null||name==null)return bytes;
+-        switch(name){
+-            case "yalter.mousetweaks.Main":
+-            case "ae2.util.inv.PlayerInternalInventory":
+-            case "vazkii.quark.base.handler.SortingHandler":
+-            case "vazkii.quark.base.handler.DropoffHandler$Dropoff":
+-            case "vazkii.quark.management.feature.FToSwitchItems":
+-            case "vazkii.quark.base.network.message.MessageChangeHotbar":
+-            case "invtweaks.InvTweaksHandlerSorting":
+-            case "invtweaks.container.DirectContainerManager":
+-            case "invtweaks.container.MirroredContainerManager":
+-            case "ae2.api.inventories.InternalInventory":
+-            case "net.minecraftforge.items.wrapper.InvWrapper":
+-            case "net.minecraft.item.ItemStack":
+-            case "net.minecraftforge.energy.EnergyStorage":
+-            case "net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack":
+-
+-            case "forestry.storage.PickupHandlerStorage":
+-            case "net.minecraft.entity.item.EntityItem":
+-            case "net.minecraft.entity.player.InventoryPlayer":
+-            case "net.minecraft.inventory.Container":
+-            case "fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities":
+-            case "com.cleanroommc.bogosorter.ShortcutHandler":
+-            case "com.cleanroommc.bogosorter.common.HotbarSwap":
+-            case "com.cleanroommc.bogosorter.common.network.NetworkHandler":
+-            case "com.cleanroommc.bogosorter.common.network.CHotbarSwap":
+-            case "com.cleanroommc.bogosorter.common.refill.RefillHandler":
+-            case "com.cleanroommc.bogosorter.common.sort.SortHandler":
+-
+-            case "net.minecraft.client.multiplayer.PlayerControllerMP":
+-            case "net.minecraft.client.gui.inventory.GuiContainerCreative":
+-            case "net.minecraft.network.NetHandlerPlayServer":
+-            case "appeng.container.AEBaseContainer":
+-            case "ae2.container.AEBaseContainer":
+-            case "ae2.client.gui.AEBaseGui":
+-            case "appeng.client.gui.AEBaseGui":
+-            case "fi.dy.masa.enderutilities.item.ItemHandyBag":
+-            case "fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities":break;
+-            default:return bytes;
+-        }
+-        try{
+-            ClassNode c=new ClassNode();
+-            new ClassReader(bytes).accept(c,0);
+-            if (name.equals("ae2.util.inv.PlayerInternalInventory")) aeOwner(c);
+-            int count=0;
+-            for(Object o:c.methods)if(apply((MethodNode)o,name))count++;
+-            if(count==0){System.err.println("[NFI] no matched hooks: "+name);return bytes;}
+-            if(name.equals("net.minecraft.inventory.Container")&&count==2)c.fields.add(new FieldNode(ACC_PRIVATE|ACC_STATIC|ACC_FINAL|ACC_SYNTHETIC,"nfi15$merge","Z",null,Integer.valueOf(1)));
+-            if(name.equals("ae2.container.AEBaseContainer")&&count==2)
+-                c.fields.add(new FieldNode(ACC_PUBLIC|ACC_STATIC|ACC_FINAL|ACC_SYNTHETIC,"nfi152$destinations","Z",null,Integer.valueOf(1)));
+-            if(name.equals("appeng.container.AEBaseContainer")||name.equals("ae2.container.AEBaseContainer")&&count==2)c.fields.add(new FieldNode(ACC_PUBLIC|ACC_STATIC|ACC_FINAL|ACC_SYNTHETIC,"nfi151$region","Z",null,Integer.valueOf(1)));
+-            if(name.endsWith(".ContainerEnderUtilities"))c.fields.add(new FieldNode(ACC_PUBLIC|ACC_STATIC|ACC_FINAL|ACC_SYNTHETIC,"nfi151$merge","Z",null,Integer.valueOf(1)));
+-            if(name.endsWith(".ItemHandyBag"))c.fields.add(new FieldNode(ACC_PUBLIC|ACC_STATIC|ACC_FINAL|ACC_SYNTHETIC,"nfi151$handy","Z",null,Integer.valueOf(1)));
+-            ClassWriter w=new ClassWriter(0);
+-            c.accept(w);
+-            byte[] result=w.toByteArray();
+-            System.out.println("[NFI] Click guard installed on "+name+" ("+count+")");
+-            return result;
+-        }catch(RuntimeException|LinkageError ex){
+-            System.err.println("[NFI] Click guard skipped on "+name+" "+ex);
+-            return bytes;
+-        }
++        return bytes;
+     }
+ }
+--- /dev/null
++++ b/src/CoreHooks.java
+@@ -0,0 +1,162 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import org.objectweb.asm.*;
++import org.objectweb.asm.tree.*;
++import static org.objectweb.asm.Opcodes.*;
++
++final class CoreHooks extends HookCode {
++    static boolean ground(MethodNode m){
++        if(!match(m,"func_70100_b_","onCollideWithPlayer","("+PLAYER+")V"))return false;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode call=(MethodInsnNode)n;
++            if(call.getOpcode()==INVOKEVIRTUAL && call.owner.equals("net/minecraft/entity/player/InventoryPlayer")
++                && (call.name.equals("func_70441_a")||call.name.equals("addItemStackToInventory"))
++                && call.desc.equals("("+STACK+")Z")){
++                m.instructions.set(call,new MethodInsnNode(INVOKESTATIC,HOOK,"pickup","("+INV+STACK+")Z",false));
++                return true;
++            }
++        }
++        return false;
++    }
++    static boolean inventory(MethodNode m){
++        if (match(m, "func_184430_d", "pickItem", "(I)V"))
++            return add(m, SORTER, "blockPick", "(" + INV + "I)Z", 0, false);
++        if (match(m, "func_184434_a", "setPickedItemStack", "(" + STACK + ")V"))
++            return add(m, SORTER, "blockCreativePick", "(" + INV + STACK + ")Z", 0, false);
++        if(match(m,"func_191973_d","addResource","(I"+STACK+")I")){
++            // This method returns the uninserted count, not a success flag.
++            InsnList code=new InsnList();LabelNode pass=new LabelNode();
++            code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ILOAD,1));code.add(new VarInsnNode(ALOAD,2));
++            code.add(new MethodInsnNode(INVOKESTATIC,PKG+"UseGuard","rejectExplicit","("+INV+"I"+STACK+")Z",false));
++            code.add(new JumpInsnNode(IFEQ,pass));code.add(new VarInsnNode(ALOAD,2));
++            code.add(new MethodInsnNode(INVOKEVIRTUAL,"net/minecraft/item/ItemStack","func_190916_E","()I",false));
++            code.add(new InsnNode(IRETURN));code.add(pass);code.add(new FrameNode(F_SAME,0,null,0,null));
++            m.instructions.insert(code);m.maxStack=Math.max(m.maxStack,3);return true;
++        }
++        if(match(m,"func_70436_m","dropAllItems","()V")){
++            for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++                MethodInsnNode call=(MethodInsnNode)n;
++                if(!call.name.equals("func_190926_b")&&!call.name.equals("isEmpty"))continue;
++                if(n.getPrevious().getOpcode()!=ALOAD||n.getNext().getOpcode()!=IFNE)continue;
++                InsnList code=new InsnList();
++                code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ALOAD,((VarInsnNode)n.getPrevious()).var));
++                code.add(new MethodInsnNode(INVOKESTATIC,PKG+"DeathGuard","skip","(Z"+INV+STACK+")Z",false));
++                m.instructions.insert(n,code);m.maxStack+=2;return true;
++            }
++            return false;
++        }
++        if(match(m,"func_70432_d","storeItemStack","("+STACK+")I")){
++            for(AbstractInsnNode n:m.instructions.toArray())if(n.getOpcode()==IRETURN){
++                InsnList code=new InsnList();
++                code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ALOAD,1));code.add(new InsnNode(ICONST_0));
++                code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"choose","(I"+INV+STACK+"Z)I",false));
++                m.instructions.insertBefore(n,code);
++            }
++            m.maxStack+=3;return true;
++        }
++        boolean fixed=match(m,"func_191971_c","add","(I"+STACK+")Z");
++        if(fixed)access(m,"rejectExplicit","("+INV+"I"+STACK+")Z",IRETURN);
++        int arg=match(m,"func_70452_e","storePartialItemStack","("+STACK+")I")?1:
++            (match(m,"func_191971_c","add","(I"+STACK+")Z")||match(m,"func_191975_a","placeItemBackInInventory","(Lnet/minecraft/world/World;"+STACK+")V"))?2:0;
++        if(arg==0)return false;
++        int count=fixed?1:0;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode call=(MethodInsnNode)n;
++            boolean empty=call.name.equals("func_70447_i")||call.name.equals("getFirstEmptyStack");
++            if(!empty)continue;
++            if(!call.owner.equals("net/minecraft/entity/player/InventoryPlayer")||!call.desc.endsWith(")I"))continue;
++            InsnList code=new InsnList();
++            code.add(new VarInsnNode(ALOAD,0));code.add(new VarInsnNode(ALOAD,arg));code.add(new InsnNode(empty?ICONST_1:ICONST_0));
++            code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"choose","(I"+INV+STACK+"Z)I",false));
++            m.instructions.insert(n,code);count++;
++        }
++        m.maxStack+=3;return count>0;
++    }
++    static boolean collect(MethodNode m){
++        if(!match(m,"func_184996_a","slotClick","(II"+TYPE+PLAYER+")"+STACK))return false;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode k=(MethodInsnNode)n;
++            if((k.name.equals("func_94530_a")||k.name.equals("canMergeSlot"))&&k.desc.equals("("+STACK+"Lnet/minecraft/inventory/Slot;)Z")){
++                m.instructions.insertBefore(n,new VarInsnNode(ALOAD,4));
++                m.instructions.set(n,new MethodInsnNode(INVOKESTATIC,HOOK,"collect","(Lnet/minecraft/inventory/Container;"+STACK+"Lnet/minecraft/inventory/Slot;"+PLAYER+")Z",false));
++                m.maxStack++;return true;
++            }
++        }
++        return false;
++    }
++    static boolean merge(MethodNode m){
++        if(!match(m,"func_75135_a","mergeItemStack","("+STACK+"IIZ)Z"))return false;
++        int count=0;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode call=(MethodInsnNode)n;
++            if(!call.name.equals("func_75211_c")&&!call.name.equals("getStack"))continue;
++            if(!(n.getPrevious() instanceof VarInsnNode)||n.getPrevious().getOpcode()!=ALOAD)continue;
++            AbstractInsnNode store=n.getNext();
++            if(store==null||store.getOpcode()!=ASTORE)continue;
++            AbstractInsnNode check=store.getNext();
++            for(int j=0;j<10&&check!=null&&!(check instanceof JumpInsnNode);j++)check=check.getNext();
++            if(!(check instanceof JumpInsnNode)||check.getOpcode()!=(count==0?IFNE:IFEQ))continue;
++            InsnList code=new InsnList();
++            code.add(new VarInsnNode(ALOAD,((VarInsnNode)n.getPrevious()).var));code.add(new VarInsnNode(ALOAD,1));
++            code.add(new MethodInsnNode(INVOKESTATIC,HOOK,"skip","(Lnet/minecraft/inventory/Slot;"+STACK+")Z",false));
++            code.add(new JumpInsnNode(IFNE,((JumpInsnNode)check).label));m.instructions.insert(store,code);
++            count++;
++        }
++        if(count!=2)throw new IllegalStateException("Unrecognized merge loop");
++        m.maxStack+=2;return true;
++    }
++    static void scopeClick(MethodNode method) {
++        int scopes = 0;
++        for (AbstractInsnNode ins : method.instructions.toArray()) {
++            if (!(ins instanceof MethodInsnNode)) continue;
++            MethodInsnNode call = (MethodInsnNode)ins;
++            if (call.getOpcode() != INVOKEVIRTUAL || !call.owner.equals("net/minecraft/inventory/Container")
++                || !(call.name.equals("func_184996_a") || call.name.equals("slotClick")) || !call.desc.equals("(II" + TYPE + PLAYER + ")" + STACK)) continue;
++            scopes++;
++            method.instructions.set(ins, new MethodInsnNode(INVOKESTATIC, PKG + "InventoryOperation", "click",
++                "(Lnet/minecraft/inventory/Container;" + call.desc.substring(1), false));
++        }
++        if (scopes == 0) throw new IllegalStateException("Missing slotClick in " + method.name);
++    }
++
++    static boolean stack(MethodNode m, String target) {
++        if(match(m,"func_96631_a","attemptDamageItem","(ILjava/util/Random;"+MP+")Z"))return access(m,"wear","(Ljava/lang/Object;)Z",IRETURN);
++        if(match(m,"func_77982_d","setTagCompound","(Lnet/minecraft/nbt/NBTTagCompound;)V"))return access(m,"data","(Ljava/lang/Object;)Z",RETURN);
++        return false;
++    }
++    static boolean energy(MethodNode m, String target) {
++        if(match(m,"receiveEnergy","receiveEnergy","(IZ)I"))return access(m,"charge","(Ljava/lang/Object;)Z",IRETURN);
++        if(match(m,"extractEnergy","extractEnergy","(IZ)I"))return access(m,"power","(Ljava/lang/Object;)Z",IRETURN);
++        return false;
++    }
++    static boolean fluid(MethodNode m, String target) {
++        String fluid = "Lnet/minecraftforge/fluids/FluidStack;";
++        if (m.name.equals("drain") && (m.desc.equals("(IZ)" + fluid) || m.desc.equals("(" + fluid + "Z)" + fluid)) ||
++                m.name.equals("fill") && m.desc.equals("(" + fluid + "Z)I")) {
++            boolean ok=access(m,"fluid","(Ljava/lang/Object;)Z",m.name.equals("fill")?IRETURN:ARETURN);
++            m.instructions.insert(m.instructions.getFirst(),new FieldInsnNode(GETFIELD,target.replace('.','/'),"container",STACK));return ok;
++        }
++        return false;
++    }
++    static boolean controller(MethodNode m, String target) {
++        if (match(m,"func_187098_a","windowClick","(III"+TYPE+PLAYER+")"+STACK)) scopeClick(m);
++        if(match(m,"func_187098_a","windowClick","(III"+TYPE+PLAYER+")"+STACK))
++            return add(m,CLIENT,"window","(III"+TYPE+PLAYER+")Z",1,true);
++        if(match(m,"func_78761_a","sendSlotPacket","("+STACK+"I)V"))
++            return add(m,CLIENT,"creative","("+STACK+"I)Z",1,false);
++        return false;
++    }
++    static boolean packets(MethodNode m, String target) {
++        if (match(m,"func_147351_a","processClickWindow",PACKET+"ClickWindow;)V")) scopeClick(m);
++        if(match(m,"func_194308_a","func_194308_a",PACKET+"PlaceRecipe;)V") || match(m,"func_147351_a","processClickWindow",PACKET+"ClickWindow;)V") ||
++           match(m,"func_147344_a","processCreativeInventoryAction",PACKET+"CreativeInventoryAction;)V") ||
++           match(m,"func_147345_a","processPlayerDigging",PACKET+"PlayerDigging;)V"))
++            return add(m,SERVER,"packet","(Lnet/minecraft/network/NetHandlerPlayServer;Ljava/lang/Object;)Z",0,false);
++        return false;
++    }
++    static boolean gui(MethodNode m, String target) {
++        if(match(m,"func_184098_a","handleMouseClick",GUI))
++            return add(m,CLIENT,"gui","(Lnet/minecraft/client/gui/inventory/GuiContainer;"+GUI.substring(1,GUI.length()-1)+"Z",0,false);
++        return false;
++    }
++}
+--- a/src/Entry.java
++++ b/src/Entry.java
+@@ -17,8 +17,13 @@
+         if(side==Side.SERVER)remote=VERSION.equals(mods.get(ID));
+         return true;
+     }
++    @Mod.EventHandler public void commands(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
++        event.registerServerCommand(new HookCommand());
++    }
+     @Mod.EventHandler public void start(FMLInitializationEvent event){
+         java.io.File config=net.minecraftforge.fml.common.Loader.instance().getConfigDir();
++        mycraft.yuyears.neofavoriteitems.bootstrap.HookReport.start(config.toPath().toAbsolutePath().getParent().resolve("logs"));
++        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new HookCommand());
+         Vault.init(config);DeathGuard.init();net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DeathGuard());
+         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new UseGuard());
+         java.io.File legacy=new java.io.File(config,"NFI/client.properties");
+--- /dev/null
++++ b/src/HookAdapter.java
+@@ -0,0 +1,41 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import org.objectweb.asm.tree.*;
++import static org.objectweb.asm.Opcodes.*;
++
++final class HookAdapter {
++    interface Patch { boolean apply(MethodNode method, String target); }
++
++    final String target;
++    final int expected;
++    final boolean core;
++    final Patch patch;
++    private final String[] flags;
++
++    HookAdapter(String target, int expected, Patch patch, String... flags) {
++        this.target = target;
++        this.expected = expected;
++        this.patch = patch;
++        this.flags = flags;
++        core = target.startsWith("net.minecraft.") || target.startsWith("net.minecraftforge.");
++    }
++
++    // The caller owns a private tree. Never add a capability until every method matched.
++    int apply(ClassNode node) {
++        if (!node.name.equals(target.replace('.', '/'))) throw new IllegalStateException("Different class name");
++        int count = 0;
++        for (Object o : node.methods) {
++            MethodNode m = (MethodNode)o;
++            if ((m.access & (ACC_NATIVE | ACC_ABSTRACT)) == 0 && patch.apply(m, target)) count++;
++        }
++        if (count != expected) return count;
++        if (target.equals("ae2.util.inv.PlayerInternalInventory")) StorageHooks.aeOwner(node);
++        for (String flag : flags) {
++            for (Object field : node.fields)
++                if (flag.equals(((FieldNode)field).name)) throw new IllegalStateException("Duplicate " + flag);
++            int access = flag.equals("nfi15$merge") ? ACC_PRIVATE : ACC_PUBLIC;
++            node.fields.add(new FieldNode(access | ACC_STATIC | ACC_FINAL | ACC_SYNTHETIC, flag, "Z", null, 1));
++        }
++        return count;
++    }
++}
+--- /dev/null
++++ b/src/HookCode.java
+@@ -0,0 +1,50 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import org.objectweb.asm.*;
++import org.objectweb.asm.tree.*;
++import static org.objectweb.asm.Opcodes.*;
++
++abstract class HookCode {
++    static final String PKG="mycraft/yuyears/neofavoriteitems/legacy/";
++    static final String CLIENT=PKG+"ClickGuard", SERVER=PKG+"ServerLocks";
++    static final String STACK="Lnet/minecraft/item/ItemStack;", TYPE="Lnet/minecraft/inventory/ClickType;";
++    static final String PLAYER="Lnet/minecraft/entity/player/EntityPlayer;", MP="Lnet/minecraft/entity/player/EntityPlayerMP;";
++    static final String GUI="(Lnet/minecraft/inventory/Slot;II"+TYPE+")V";
++    static final String PACKET="(Lnet/minecraft/network/play/client/CPacket";
++    static boolean match(MethodNode m,String srg,String mcp,String desc){
++        return (m.name.equals(srg)||m.name.equals(mcp)) && m.desc.equals(desc);
++    }
++    static final String INV="Lnet/minecraft/entity/player/InventoryPlayer;",HOOK=PKG+"InventoryHooks";
++    static final String SORTER = PKG + "SorterCompat";
++    static final String HANDLER = "Lnet/minecraftforge/items/IItemHandler;";
++    static final String SECTION = "Linvtweaks/api/container/ContainerSection;";
++    static boolean access(MethodNode m,String hook,String args,int result){
++        InsnList pre=new InsnList();int n=0;
++        for(Type arg:Type.getArgumentTypes(args))pre.add(new VarInsnNode(arg.getOpcode(ILOAD),n++));
++        pre.add(new MethodInsnNode(INVOKESTATIC,PKG+"UseGuard",hook,args,false));
++        LabelNode pass=new LabelNode();pre.add(new JumpInsnNode(IFEQ,pass));
++        if(result==ARETURN){
++            if(hook.equals("insert"))pre.add(new VarInsnNode(ALOAD,2));
++            else if(hook.equals("extract"))pre.add(new FieldInsnNode(GETSTATIC,"net/minecraft/item/ItemStack","field_190927_a",STACK));
++            else pre.add(new InsnNode(ACONST_NULL));
++        }else if(result==IRETURN)pre.add(new InsnNode(ICONST_0));
++        pre.add(new InsnNode(result));pre.add(pass);pre.add(new FrameNode(F_SAME,0,null,0,null));
++        m.instructions.insert(pre);m.maxStack=Math.max(m.maxStack,n);return true;
++    }
++    static boolean add(MethodNode m,String owner,String hook,String desc,int local,boolean returnsStack){
++        for(AbstractInsnNode i=m.instructions.getFirst();i!=null;i=i.getNext())
++            if(i instanceof MethodInsnNode && owner.equals(((MethodInsnNode)i).owner)&&hook.equals(((MethodInsnNode)i).name))return false;
++        InsnList code=new InsnList();
++        for(Type arg:Type.getArgumentTypes(desc))code.add(new VarInsnNode(arg.getOpcode(ILOAD),local++));
++        code.add(new MethodInsnNode(INVOKESTATIC,owner,hook,desc,false));
++        LabelNode pass=new LabelNode();
++        code.add(new JumpInsnNode(IFEQ,pass));
++        if(returnsStack)code.add(new FieldInsnNode(GETSTATIC,"net/minecraft/item/ItemStack","field_190927_a",STACK));
++        code.add(new InsnNode(returnsStack?ARETURN:RETURN));
++        code.add(pass);
++        code.add(new FrameNode(F_SAME,0,null,0,null));
++        m.instructions.insert(code);
++        m.maxStack=Math.max(m.maxStack,local);
++        return true;
++    }
++}
+--- /dev/null
++++ b/src/HookCommand.java
+@@ -0,0 +1,26 @@
++package mycraft.yuyears.neofavoriteitems.legacy;
++
++import mycraft.yuyears.neofavoriteitems.bootstrap.HookReport;
++import net.minecraft.command.*;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.util.text.TextComponentString;
++import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
++import net.minecraftforge.fml.common.gameevent.PlayerEvent;
++
++public final class HookCommand extends CommandBase {
++    @Override public String func_71517_b() { return "nfi"; }
++    @Override public String func_71518_a(ICommandSender sender) { return "/nfi hooks"; }
++    @Override public int func_82362_a() { return 2; }
++    @Override public void func_184881_a(MinecraftServer server, ICommandSender sender, String[] args) {
++        if (args.length != 1 || !"hooks".equalsIgnoreCase(args[0])) {
++            sender.func_145747_a(new TextComponentString(func_71518_a(sender)));
++            return;
++        }
++        for (String line : HookReport.lines()) sender.func_145747_a(new TextComponentString(line));
++    }
++
++    @SubscribeEvent public void login(PlayerEvent.PlayerLoggedInEvent event) {
++        if (HookReport.degraded() && event.player.func_70003_b(2, "gamemode"))
++            event.player.func_145747_a(new TextComponentString("§c[NFI] 核心保护已降级，输入 /nfi hooks 查看详情。"));
++    }
++}
+--- /dev/null
++++ b/src/HookRegistry.java
+@@ -0,0 +1,58 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import java.util.*;
++
++/** One registration per target. Optional mod classes are never linked at startup. */
++final class HookRegistry {
++    private static final Map<String, HookAdapter> targets = new LinkedHashMap<>();
++
++    private static void add(String target, int expected, HookAdapter.Patch patch, String... flags) {
++        HookAdapter hook = new HookAdapter(target, expected, patch, flags);
++        if (targets.put(target, hook) != null) throw new IllegalStateException(target);
++    }
++
++    static {
++        add("net.minecraft.entity.item.EntityItem", 1, (m,t) -> CoreHooks.ground(m));
++        add("net.minecraft.entity.player.InventoryPlayer", 8, (m,t) -> CoreHooks.inventory(m));
++        add("net.minecraft.inventory.Container", 2, (m,t) -> CoreHooks.merge(m) || CoreHooks.collect(m), "nfi15$merge");
++        add("net.minecraft.item.ItemStack", 2, CoreHooks::stack);
++        add("net.minecraft.client.multiplayer.PlayerControllerMP", 2, CoreHooks::controller);
++        add("net.minecraft.client.gui.inventory.GuiContainerCreative", 1, CoreHooks::gui);
++        add("net.minecraft.network.NetHandlerPlayServer", 4, CoreHooks::packets);
++        add("net.minecraftforge.items.wrapper.InvWrapper", 3, StorageHooks::wrapper);
++        add("net.minecraftforge.energy.EnergyStorage", 2, CoreHooks::energy);
++        add("net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack", 3, CoreHooks::fluid);
++
++        add("ae2.util.inv.PlayerInternalInventory", 1, StorageHooks::playerView);
++        add("ae2.api.inventories.InternalInventory", 2, StorageHooks::wrapper);
++        add("ae2.container.AEBaseContainer", 2, (m,t) -> StorageHooks.supergiant(m), "nfi151$region", "nfi152$destinations");
++        add("ae2.client.gui.AEBaseGui", 1, CoreHooks::gui);
++        add("appeng.container.AEBaseContainer", 1, StorageHooks::uel, "nfi151$region");
++        add("appeng.client.gui.AEBaseGui", 1, CoreHooks::gui);
++        add("forestry.storage.PickupHandlerStorage", 1, (m,t) -> StorageHooks.forestry(m));
++        add("fi.dy.masa.enderutilities.inventory.container.base.ContainerEnderUtilities", 1,
++            (m,t) -> StorageHooks.euMerge(m), "nfi151$merge");
++        add("fi.dy.masa.enderutilities.item.ItemHandyBag", 1, StorageHooks::bag, "nfi151$handy");
++        add("fi.dy.masa.enderutilities.gui.client.base.GuiEnderUtilities", 1, CoreHooks::gui);
++
++        String bogo = "com.cleanroommc.bogosorter.";
++        add(bogo + "ShortcutHandler", 3, (m,t) -> BogoHooks.shortcut(m));
++        add(bogo + "common.HotbarSwap", 1, (m,t) -> BogoHooks.extraHud(m));
++        add(bogo + "common.network.NetworkHandler", 1, BogoHooks::network);
++        add(bogo + "common.network.CHotbarSwap", 1, BogoHooks::bogoHotbarSwap);
++        add(bogo + "common.refill.RefillHandler", 1, BogoHooks::bogo);
++        add(bogo + "common.sort.SortHandler", 1, BogoHooks::bogo);
++
++        add("yalter.mousetweaks.Main", 1, SorterHooks::mouse);
++        add("vazkii.quark.base.handler.SortingHandler", 1, (m,t) -> SorterHooks.quarkRange(m));
++        add("vazkii.quark.base.handler.DropoffHandler$Dropoff", 1, SorterHooks::quarkDropoff);
++        add("vazkii.quark.management.feature.FToSwitchItems", 1, (m,t) -> SorterHooks.quarkSwap(m,true));
++        add("vazkii.quark.base.network.message.MessageChangeHotbar", 1, (m,t) -> SorterHooks.quarkSwap(m,false));
++        add("invtweaks.InvTweaksHandlerSorting", 1, SorterHooks::sort);
++        add("invtweaks.container.DirectContainerManager", 3, SorterHooks::invTweaks);
++        add("invtweaks.container.MirroredContainerManager", 3, SorterHooks::invTweaks);
++    }
++
++    static HookAdapter get(String target) { return targets.get(target); }
++    static Collection<HookAdapter> all() { return Collections.unmodifiableCollection(targets.values()); }
++}
+--- /dev/null
++++ b/src/HookReport.java
+@@ -0,0 +1,78 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.*;
++import java.util.*;
++import java.util.concurrent.ConcurrentHashMap;
++
++/** No Minecraft references here. The transformer can run before Forge initialization. */
++public final class HookReport {
++    private static final Map<String,String> results = new ConcurrentHashMap<>();
++    private static volatile Path file;
++    private HookReport() {}
++
++    static void record(HookAdapter hook, String status, int count, String detail) {
++        String line = status + " " + count + "/" + hook.expected +
++            (detail == null || detail.isEmpty() ? "" : " " + detail.replace('\n',' ').replace('\r',' '));
++        results.put(hook.target, line);
++        if (!status.equals("APPLIED"))
++            System.err.println("[NFI] " + (hook.core ? "ERROR " : "WARN ") + hook.target + " " + line);
++        if (file != null) save();
++    }
++
++    public static void start(Path logs) {
++        ClassLoader loader = HookReport.class.getClassLoader();
++        for (HookAdapter h : HookRegistry.all()) {
++            // Do not initialize client or optional classes just to report their state.
++            boolean present = h.core || loader.getResource(h.target.replace('.', '/') + ".class") != null;
++            results.putIfAbsent(h.target, present ? "PENDING" : "ABSENT");
++        }
++        file = logs.resolve("nfi-hooks.log");
++        save();
++        System.out.println("[NFI] " + summary() + " | logs/nfi-hooks.log");
++    }
++
++    private static String state(HookAdapter h) { return results.getOrDefault(h.target,"PENDING"); }
++    private static boolean failed(HookAdapter h) {
++        String s = state(h);
++        return !s.startsWith("APPLIED ") && !s.equals("PENDING") && !s.equals("ABSENT");
++    }
++
++    public static boolean degraded() {
++        for (HookAdapter h : HookRegistry.all()) if (h.core && failed(h)) return true;
++        return false;
++    }
++
++    public static String summary() {
++        int applied=0, pending=0, absent=0, failed=0;
++        for (HookAdapter h : HookRegistry.all()) {
++            String state = state(h);
++            if (state.startsWith("APPLIED ")) applied++;
++            else if (state.equals("PENDING")) pending++;
++            else if (state.equals("ABSENT")) absent++;
++            else failed++;
++        }
++        return "NFI hooks | applied=" + applied + " pending=" + pending + " absent=" + absent +
++            " failed=" + failed + " coreDegraded=" + degraded();
++    }
++
++    public static List<String> lines() {
++        List<String> lines = new ArrayList<>();
++        lines.add(summary());
++        for (HookAdapter h : HookRegistry.all())
++            lines.add((h.core ? "CORE " : "MOD ") + h.target + " " + state(h));
++        return lines;
++    }
++
++    private static synchronized void save() {
++        if (file == null) return;
++        try {
++            Files.createDirectories(file.getParent());
++            Files.write(file, lines(), StandardCharsets.UTF_8);
++        } catch (IOException | SecurityException ex) {
++            System.err.println("[NFI] Cannot write hook report " + ex);
++            file = null;
++        }
++    }
++}
+--- /dev/null
++++ b/src/SorterHooks.java
+@@ -0,0 +1,114 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import org.objectweb.asm.*;
++import org.objectweb.asm.tree.*;
++import static org.objectweb.asm.Opcodes.*;
++
++final class SorterHooks extends HookCode {
++    static boolean quarkSwap(MethodNode m, boolean offhand) {
++        String args = offhand ? "(" + PLAYER + "I)" : "(Lnet/minecraft/inventory/IInventory;II)";
++        if (!m.name.equals(offhand ? "switchItems" : "swap") || !m.desc.equals(args + "V")) return false;
++        int writes = 0;
++        for (AbstractInsnNode ins : m.instructions.toArray()) {
++            if (!(ins instanceof MethodInsnNode)) continue;
++            MethodInsnNode call = (MethodInsnNode)ins;
++            if (!call.name.equals("func_70299_a") || !call.desc.equals("(I" + STACK + ")V") || ++writes != 2) continue;
++            InsnList done = new InsnList();
++            done.add(new VarInsnNode(ALOAD, offhand ? 0 : 1));
++            done.add(new VarInsnNode(ILOAD, offhand ? 1 : 2));
++            if (!offhand) done.add(new VarInsnNode(ILOAD, 3));
++            done.add(new MethodInsnNode(INVOKESTATIC, PKG + "FavoriteMove", offhand ? "offhand" : "swapped", args + "V", false));
++            m.instructions.insert(ins, done);
++            m.maxStack = Math.max(m.maxStack, 3);
++        }
++        if (writes != 2) return false;
++        return add(m, SORTER, offhand ? "offhand" : "hotbar", args + "Z", offhand ? 0 : 1, false);
++    }
++
++    static boolean quarkRange(MethodNode m) {
++        if (!m.name.equals("sortInventory") || !m.desc.equals("(" + HANDLER + "II)V")) return false;
++        String range = SORTER + "$Range";
++        InsnList code = new InsnList();
++        code.add(new VarInsnNode(ALOAD, 0));
++        code.add(new VarInsnNode(ILOAD, 1));
++        code.add(new VarInsnNode(ILOAD, 2));
++        code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "range", "(" + HANDLER + "II)L" + range + ";", false));
++        code.add(new InsnNode(DUP));
++        code.add(new FieldInsnNode(GETFIELD, range, "handler", HANDLER));
++        code.add(new VarInsnNode(ASTORE, 0));
++        code.add(new InsnNode(DUP));
++        code.add(new FieldInsnNode(GETFIELD, range, "start", "I"));
++        code.add(new VarInsnNode(ISTORE, 1));
++        code.add(new FieldInsnNode(GETFIELD, range, "end", "I"));
++        code.add(new VarInsnNode(ISTORE, 2));
++        m.instructions.insert(code);
++        m.maxStack = Math.max(m.maxStack, 3);
++        return true;
++    }
++
++    static boolean quarkDropoff(MethodNode m, String target) {
++        if (!m.name.equals("insert") || !m.desc.equals("(" + STACK + "Lvazkii/quark/base/handler/DropoffHandler$DropoffPredicate;)" + STACK)) return false;
++        InsnList code = new InsnList();
++        code.add(new VarInsnNode(ALOAD, 0));
++        code.add(new FieldInsnNode(GETFIELD, target.replace('.', '/'), "player", PLAYER));
++        code.add(new VarInsnNode(ALOAD, 1));
++        code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "dropoff", "(" + PLAYER + STACK + ")Z", false));
++        LabelNode pass = new LabelNode();
++        code.add(new JumpInsnNode(IFEQ, pass));
++        code.add(new VarInsnNode(ALOAD, 1));
++        code.add(new InsnNode(ARETURN));
++        code.add(pass);
++        code.add(new FrameNode(F_SAME, 0, null, 0, null));
++        m.instructions.insert(code);
++        m.maxStack = Math.max(m.maxStack, 2);
++        return true;
++    }
++
++    static boolean invTweaks(MethodNode m, String target) {
++        String owner = target.replace('.', '/');
++        if (m.name.equals("getFirstEmptyIndex") && m.desc.equals("(" + SECTION + ")I")) {
++            for (AbstractInsnNode n : m.instructions.toArray()) if (n.getOpcode() == IRETURN) {
++                InsnList code = new InsnList();
++                code.add(new VarInsnNode(ALOAD, 0));
++                code.add(new VarInsnNode(ALOAD, 0));
++                code.add(new FieldInsnNode(GETFIELD, owner, "slotRefs", "Ljava/util/Map;"));
++                code.add(new VarInsnNode(ALOAD, 1));
++                code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "nextEmpty", "(ILjava/lang/Object;Ljava/util/Map;Ljava/lang/Object;)I", false));
++                m.instructions.insertBefore(n, code);
++            }
++            m.maxStack = Math.max(m.maxStack, 4);
++            return true;
++        }
++        String prefix = "(" + SECTION + "I" + SECTION + "I";
++        if (!(m.name.equals("move") && m.desc.equals(prefix + ")Z")) &&
++            !(m.name.equals("moveSome") && m.desc.equals(prefix + "I)Z"))) return false;
++        InsnList code = new InsnList();
++        code.add(new VarInsnNode(ALOAD, 0));
++        code.add(new FieldInsnNode(GETFIELD, owner, "slotRefs", "Ljava/util/Map;"));
++        for (int i = 1; i <= 4; i++) code.add(new VarInsnNode((i & 1) == 1 ? ALOAD : ILOAD, i));
++        code.add(new MethodInsnNode(INVOKESTATIC, SORTER, "blockMove", "(Ljava/util/Map;Ljava/lang/Object;ILjava/lang/Object;I)Z", false));
++        LabelNode pass = new LabelNode();
++        code.add(new JumpInsnNode(IFEQ, pass));
++        code.add(new InsnNode(ICONST_0));
++        code.add(new InsnNode(IRETURN));
++        code.add(pass);
++        code.add(new FrameNode(F_SAME, 0, null, 0, null));
++        m.instructions.insert(code);
++        m.maxStack = Math.max(m.maxStack, 5);
++        return true;
++    }
++
++    static boolean mouse(MethodNode m, String target) {
++        return m.name.equals("onMouseInput") && m.desc.equals("()V") &&
++            add(m, CLIENT, "capturingMouse", "()Z", 0, false);
++    }
++    static boolean sort(MethodNode m, String target) {
++        if (!m.name.equals("sort") || !m.desc.equals("()V")) return false;
++        InsnList freeze = new InsnList();
++        freeze.add(new VarInsnNode(ALOAD, 0));
++        freeze.add(new MethodInsnNode(INVOKESTATIC, SORTER, "freeze", "(Ljava/lang/Object;)V", false));
++        m.instructions.insert(freeze);
++        m.maxStack = Math.max(m.maxStack, 1);
++        return true;
++    }
++}
+--- /dev/null
++++ b/src/StorageHooks.java
+@@ -0,0 +1,144 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import org.objectweb.asm.*;
++import org.objectweb.asm.tree.*;
++import static org.objectweb.asm.Opcodes.*;
++
++final class StorageHooks extends HookCode {
++    // Forestry tops off the player's stacks during EntityItemPickupEvent,
++    // before vanilla asks InventoryPlayer for a destination. Restrict the
++    // view to this one scan. Its later backpack pass must see the real items.
++    static boolean forestry(MethodNode m){
++        if((m.access&ACC_STATIC)==0||!m.name.equals("topOffPlayerInventory")
++            ||!m.desc.equals("("+PLAYER+STACK+")V"))return false;
++        MethodInsnNode read=null;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode k=(MethodInsnNode)n;
++            if(k.getOpcode()==INVOKEVIRTUAL&&k.owner.equals("net/minecraft/entity/player/InventoryPlayer")
++                &&(k.name.equals("func_70301_a")||k.name.equals("getStackInSlot"))&&k.desc.equals("(I)"+STACK)){
++                if(read!=null)return false;
++                read=k;
++            }
++        }
++        if(read==null)return false;
++        m.instructions.set(read,new MethodInsnNode(INVOKESTATIC,HOOK,"topOffCandidate","("+INV+"I)"+STACK,false));
++        return true;
++    }
++    static boolean euMerge(MethodNode m){
++        if(!m.name.equals("mergeItemStack")||!m.desc.equals("("+STACK+"Lfi/dy/masa/enderutilities/inventory/container/base/MergeSlotRange;ZZ)"+STACK))return false;
++        int matches=0;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode k=(MethodInsnNode)n;
++            if(!k.name.equals("getSlotItemHandler")||!k.desc.startsWith("(I)L"))continue;
++            InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));
++            code.add(new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","destination","(Lnet/minecraft/inventory/Slot;Lnet/minecraft/inventory/Container;)Lnet/minecraft/inventory/Slot;",false));
++            code.add(new TypeInsnNode(CHECKCAST,Type.getReturnType(k.desc).getInternalName()));
++            m.instructions.insert(n,code);matches++;
++        }
++        if(matches!=2)throw new IllegalStateException("EU merge passes "+matches);
++        m.maxStack++;return true;
++    }
++    // Bind before EU composes its enabled sections, so original card indices survive.
++    static boolean handy(MethodNode m){
++        String mod="Lnet/minecraftforge/items/IItemHandlerModifiable;",handler="Lnet/minecraftforge/items/IItemHandler;";
++        int sorts=0,players=0,bags=0;
++        for(AbstractInsnNode n:m.instructions.toArray()){
++            if(n instanceof MethodInsnNode){
++                MethodInsnNode k=(MethodInsnNode)n;
++                if(k.name.equals("getWrappedEnabledInv")&&k.desc.equals("("+STACK+mod+")"+handler)){
++                    InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));
++                    code.add(new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","bag","("+mod+PLAYER+")"+mod,false));
++                    m.instructions.insertBefore(n,code);bags++;
++                }else if(k.name.equals("sortInventoryWithinRange")){
++                    m.instructions.insertBefore(n,new VarInsnNode(ALOAD,0));
++                    m.instructions.set(n,new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","sort","("+mod+"Ljava/lang/Object;"+PLAYER+")V",false));sorts++;
++                }
++            }else if(sorts==0&&n instanceof VarInsnNode&&n.getOpcode()==ALOAD&&((VarInsnNode)n).var==9){
++                InsnList code=new InsnList();code.add(new VarInsnNode(ALOAD,0));
++                code.add(new MethodInsnNode(INVOKESTATIC,PKG+"HandyView","player","("+handler+PLAYER+")"+handler,false));
++                m.instructions.insert(n,code);players++;
++            }
++        }
++        if(sorts!=2||players!=8||bags!=1)throw new IllegalStateException("EU layout "+sorts+"/"+players+"/"+bags);
++        m.maxStack+=2;return add(m,SERVER,"handy","("+PLAYER+"II)Z",0,false);
++    }
++    // Supergiant groups by SlotSemantic. Keep its own iteration, validity
++    // checks, storage/energy logic and native disabled-slot protection.
++    static boolean supergiant(MethodNode m){
++        // Filter the shared candidate list before storage extraction, for both
++        // physical slots and virtual terminal entries. Keep AE's own validation.
++        if(match(m,"getQuickMoveDestinationSlots","getQuickMoveDestinationSlots","("+STACK+"Z)Ljava/util/List;")){
++            for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++                MethodInsnNode call=(MethodInsnNode)n;
++                if(!call.name.equals("isValidQuickMoveDestination")||
++                    !call.desc.equals("(Lnet/minecraft/inventory/Slot;"+STACK+"Z)Z"))continue;
++                // Save the candidate and stack without assuming any local variable layout.
++                int flag=m.maxLocals++;
++                InsnList save=new InsnList();
++                save.add(new VarInsnNode(ISTORE,flag));
++                save.add(new InsnNode(DUP2_X1));
++                save.add(new VarInsnNode(ILOAD,flag));
++                m.instructions.insertBefore(n,save);
++                m.instructions.insert(n,new MethodInsnNode(INVOKESTATIC,HOOK,"validDestination",
++                    "(Lnet/minecraft/inventory/Slot;"+STACK+"Z)Z",false));
++                m.maxStack+=2;
++                return true;
++            }
++        }
++        if(!match(m,"doAction","doAction","("+MP+"Lae2/helpers/InventoryAction;IJ)V"))return false;
++        int checks=0;
++        for(AbstractInsnNode n:m.instructions.toArray())if(n instanceof MethodInsnNode){
++            MethodInsnNode call=(MethodInsnNode)n;
++            if(call.getOpcode()!=INVOKEVIRTUAL||!call.owner.equals("ae2/container/AEBaseContainer")
++                ||!call.name.equals("isValidQuickMoveSource")
++                ||!call.desc.equals("(Lnet/minecraft/inventory/Slot;"+PLAYER+")Z"))continue;
++            // [container,slot,player] -> [slot,player,container,slot,player]
++            m.instructions.insertBefore(n,new InsnNode(DUP2_X1));
++            m.instructions.insert(n,new MethodInsnNode(INVOKESTATIC,SERVER,"aeSource",
++                "(Lnet/minecraft/inventory/Slot;"+PLAYER+"Z)Z",false));
++            checks++;
++        }
++        if(checks==0)return false;
++        m.maxStack+=2;
++        return true;
++    }
++
++    static void aeOwner(ClassNode c) {
++        for (Object field : c.fields) {
++            FieldNode f = (FieldNode)field;
++            if (!f.name.equals("inventory") || !f.desc.equals(INV)) continue;
++            c.interfaces.add(PKG + "InventoryOperation$PlayerView");
++            MethodVisitor mv = c.visitMethod(ACC_PUBLIC | ACC_SYNTHETIC, "nfi152$owner", "()" + INV, null, null);
++            mv.visitCode();
++            mv.visitVarInsn(ALOAD, 0);
++            mv.visitFieldInsn(GETFIELD, c.name, f.name, INV);
++            mv.visitInsn(ARETURN);
++            mv.visitMaxs(1, 1);
++            mv.visitEnd();
++            return;
++        }
++        throw new IllegalStateException("Missing inventory field");
++    }
++
++    static boolean playerView(MethodNode m, String target) {
++        return m.name.equals("setItemDirect") && m.desc.equals("(I" + STACK + ")V") &&
++            access(m, "write", "(Ljava/lang/Object;I" + STACK + ")Z", RETURN);
++    }
++    static boolean wrapper(MethodNode m, String target) {
++        if (m.name.equals("setStackInSlot") && m.desc.equals("(I" + STACK + ")V"))
++            return access(m, "write", "(Ljava/lang/Object;I" + STACK + ")Z", RETURN);
++        if(match(m,"insertItem","insertItem","(I"+STACK+"Z)"+STACK))return access(m,"insert","(Ljava/lang/Object;I"+STACK+")Z",ARETURN);
++        if(match(m,"extractItem","extractItem","(IIZ)"+STACK))return access(m,"extract","(Ljava/lang/Object;I)Z",ARETURN);
++        return false;
++    }
++    static boolean uel(MethodNode m, String target) {
++        if(match(m,"doAction","doAction","("+MP+"Lappeng/helpers/InventoryAction;IJ)V"))
++            return add(m,SERVER,"ae","(Lnet/minecraft/inventory/Container;"+MP+"Ljava/lang/Object;I)Z",0,false);
++        return false;
++    }
++    static boolean bag(MethodNode m, String target) {
++        if((m.access&ACC_STATIC)!=0 && match(m,"performGuiAction","performGuiAction","("+PLAYER+"II)V"))
++            return handy(m);
++        return false;
++    }
++}
+--- a/src/Transfer.java
++++ b/src/Transfer.java
+@@ -12,56 +12,7 @@
+         try{Container.class.getDeclaredField("nfi15$merge");return true;}catch(Exception e){return false;}
+     }
+     static boolean collectable(Container c){
+-        if(!MERGE)return false;
+-        try{return c.getClass().getMethod("func_184996_a",int.class,int.class,ClickType.class,net.minecraft.entity.player.EntityPlayer.class).getDeclaringClass()==Container.class;}
+-        catch(ReflectiveOperationException e){return false;}
+-    }
+-    // Check the actual transfer implementation once per class. A custom GUI or a
+-    // different slot order is harmless. An override writing inventory directly is not.
+-    private static final ClassValue<Boolean> VANILLA_MERGE=new ClassValue<Boolean>(){
+-        protected Boolean computeValue(Class<?> type){
+-            try{
+-                Class<?> owner=type.getMethod("func_82846_b",net.minecraft.entity.player.EntityPlayer.class,int.class).getDeclaringClass();
+-                for(Class<?> k=type;k!=Container.class;k=k.getSuperclass()){
+-                    try{k.getDeclaredMethod("func_75135_a",ItemStack.class,int.class,int.class,boolean.class);return false;}
+-                    catch(NoSuchMethodException inherited){}
+-                }
+-                if(owner==Container.class)return false;
+-                if(type.getMethod("func_184996_a",int.class,int.class,ClickType.class,net.minecraft.entity.player.EntityPlayer.class).getDeclaringClass()!=Container.class)return false;
+-                return owner.getName().startsWith("net.minecraft.inventory.")||standardMove(owner);
+-            }catch(Exception|LinkageError unavailable){return false;}
+-        }
+-    };
+-    private static boolean standardMove(Class<?> owner)throws java.io.IOException{
+-        String path=owner.getName().replace('.','/');
+-        try(java.io.InputStream stream=owner.getResourceAsStream("/"+path+".class")){
+-            if(stream==null)return false;
+-            org.objectweb.asm.tree.ClassNode node=new org.objectweb.asm.tree.ClassNode();
+-            new org.objectweb.asm.ClassReader(stream).accept(node,org.objectweb.asm.ClassReader.SKIP_FRAMES|org.objectweb.asm.ClassReader.SKIP_DEBUG);
+-            for(Object method:node.methods){
+-                org.objectweb.asm.tree.MethodNode m=(org.objectweb.asm.tree.MethodNode)method;
+-                if(!m.name.equals("func_82846_b")||!m.desc.equals("(Lnet/minecraft/entity/player/EntityPlayer;I)Lnet/minecraft/item/ItemStack;"))continue;
+-                boolean merge=false;
+-                for(org.objectweb.asm.tree.AbstractInsnNode ins:m.instructions.toArray()){
+-                    if(!(ins instanceof org.objectweb.asm.tree.MethodInsnNode))continue;
+-                    org.objectweb.asm.tree.MethodInsnNode call=(org.objectweb.asm.tree.MethodInsnNode)ins;
+-                    if(call.name.equals("func_75135_a")&&call.desc.equals("(Lnet/minecraft/item/ItemStack;IIZ)Z")
+-                        &&(call.owner.equals(path)||call.owner.equals(node.superName)))merge=true;
+-                    if(call.name.equals("func_75215_d")){
+-                        // Vanilla clears the source with EMPTY. A put of a different
+-                        // stack could be an unfiltered write to the player instead.
+-                        org.objectweb.asm.tree.AbstractInsnNode prev=ins.getPrevious();
+-                        while(prev!=null&&prev.getOpcode()<0)prev=prev.getPrevious();
+-                        if(!(prev instanceof org.objectweb.asm.tree.FieldInsnNode)||
+-                            !((org.objectweb.asm.tree.FieldInsnNode)prev).name.equals("field_190927_a"))return false;
+-                    }
+-                    if(call.name.equals("insertItem")||call.name.equals("func_70299_a")||call.name.equals("func_70441_a")
+-                        ||call.name.equals("func_191971_c")||call.name.equals("func_82846_b"))return false;
+-                }
+-                return merge;
+-            }
+-        }
+-        return false;
++        return MERGE && TransferRoute.CACHE.get(c.getClass()).collect;
+     }
+     private static final ClassValue<Boolean> AE_DESTINATIONS=new ClassValue<Boolean>(){
+         protected Boolean computeValue(Class<?> type){
+@@ -71,7 +22,7 @@
+     };
+     static boolean aeDestinations(Container c){return AE_DESTINATIONS.get(c.getClass());}
+     static boolean filtered(Container c,Slot slot,boolean aeReady){
+-        return PlayerSlots.backing(slot)!=null&&((MERGE&&VANILLA_MERGE.get(c.getClass()))||
++        return PlayerSlots.backing(slot)!=null&&((MERGE&&TransferRoute.CACHE.get(c.getClass()).shift)||
+             (aeReady&&aeDestinations(c)));
+     }
+     static boolean hits(Container c,int src,int target,Slot dst,ItemStack stack,ClickType type){
+@@ -86,6 +37,16 @@
+                 }
+             }
+             ItemStack there=dst.func_75211_c();
++            // Forge SlotItemHandler probes capacity by clearing, simulating insertion
++            // and restoring. Our own write guard can make that probe report zero.
++            // Only use the read-only upper bound for uncertain player destinations.
++            if(type==ClickType.QUICK_MOVE && dst instanceof net.minecraftforge.items.SlotItemHandler
++                    && target>=0 && target<36 && PlayerSlots.backing(dst)!=null){
++                if(stack.func_190926_b())return false;
++                int limit=Math.min(stack.func_77976_d(),dst.func_75219_a());
++                return there.func_190926_b() ? limit>0 : there.func_190916_E()<limit &&
++                        net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(there,stack);
++            }
+             if(there.func_190926_b()){
+                 if(type==ClickType.QUICK_MOVE)return !stack.func_190926_b() && dst.func_75214_a(stack) && dst.func_178170_b(stack)>0;
+             }else if((stack.func_190926_b() || net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(there,stack)) &&
+--- /dev/null
++++ b/src/TransferRoute.java
+@@ -0,0 +1,119 @@
++package mycraft.yuyears.neofavoriteitems.legacy;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.util.*;
++import net.minecraft.inventory.Container;
++import net.minecraft.inventory.ClickType;
++import net.minecraft.item.ItemStack;
++import net.minecraft.entity.player.EntityPlayer;
++import org.objectweb.asm.*;
++import org.objectweb.asm.tree.*;
++import static org.objectweb.asm.Opcodes.*;
++
++/** Recognize inherited or transparently forwarded vanilla paths, once per runtime class. */
++final class TransferRoute {
++    private static final String STACK = "Lnet/minecraft/item/ItemStack;";
++    private static final String PLAYER = "Lnet/minecraft/entity/player/EntityPlayer;";
++    private static final String CLICK = "(IILnet/minecraft/inventory/ClickType;" + PLAYER + ")" + STACK;
++    private static final String MERGE = "(" + STACK + "IIZ)Z";
++    private static final String SHIFT = "(" + PLAYER + "I)" + STACK;
++    private static final TransferRoute UNKNOWN = new TransferRoute(false, false);
++    final boolean collect, shift;
++
++    private TransferRoute(boolean collect, boolean shift) {
++        this.collect = collect;
++        this.shift = shift;
++    }
++
++    static final ClassValue<TransferRoute> CACHE = new ClassValue<TransferRoute>() {
++        @Override protected TransferRoute computeValue(Class<?> type) {
++            try {
++                Class<?> owner = type.getMethod("func_82846_b", EntityPlayer.class, int.class).getDeclaringClass();
++                boolean merge = true;
++                for (Class<?> k=type; k!=Container.class; k=k.getSuperclass()) {
++                    if (declares(k, "func_184996_a", int.class, int.class, ClickType.class, EntityPlayer.class)
++                            && !forwards(k, "func_184996_a", CLICK)) return UNKNOWN;
++                    if (declares(k, "func_75135_a", ItemStack.class, int.class, int.class, boolean.class)
++                            && !forwards(k, "func_75135_a", MERGE)) merge = false;
++                }
++                return new TransferRoute(true, merge && standard(owner));
++            } catch (Exception | LinkageError unavailable) {
++                return UNKNOWN;
++            }
++        }
++    };
++
++    private static boolean declares(Class<?> type, String name, Class<?>... args) {
++        try { type.getDeclaredMethod(name,args); return true; }
++        catch (NoSuchMethodException absent) { return false; }
++    }
++
++    private static MethodNode read(Class<?> owner, String name, String desc) throws IOException {
++        String path = owner.getName().replace('.','/');
++        try (InputStream in=owner.getResourceAsStream("/"+path+".class")) {
++            if (in==null) return null;
++            ClassNode node=new ClassNode();
++            new ClassReader(in).accept(node, ClassReader.SKIP_FRAMES | ClassReader.SKIP_DEBUG);
++            if (!node.name.equals(path)) return null;
++            for (Object item:node.methods) {
++                MethodNode m=(MethodNode)item;
++                if (m.name.equals(name) && m.desc.equals(desc)) return m;
++            }
++        }
++        return null;
++    }
++
++    // Prove the whole body is "return super.method(the same arguments)".
++    // Extra writes, changed arguments, helper calls and exception paths must not qualify.
++    private static boolean forwards(Class<?> owner, String name, String desc) throws IOException {
++        MethodNode m = read(owner,name,desc);
++        if (m==null || !m.tryCatchBlocks.isEmpty() || (m.access & ACC_STATIC)!=0) return false;
++        List<AbstractInsnNode> code=new ArrayList<>();
++        for (AbstractInsnNode n:m.instructions.toArray()) if (n.getOpcode()>=0) code.add(n);
++        Type[] args = Type.getArgumentTypes(desc);
++        if (code.size()!=args.length+3) return false;
++        for (int i=0; i<=args.length; i++) {
++            AbstractInsnNode n=code.get(i);
++            int opcode=i==0 ? ALOAD : args[i-1].getOpcode(ILOAD);
++            if (n.getOpcode()!=opcode || ((VarInsnNode)n).var!=i) return false;
++        }
++        AbstractInsnNode invoke=code.get(args.length+1);
++        if (invoke.getOpcode()!=INVOKESPECIAL) return false;
++        MethodInsnNode call=(MethodInsnNode)invoke;
++        return call.owner.equals(Type.getInternalName(owner.getSuperclass())) &&
++            call.name.equals(name) && call.desc.equals(desc) &&
++            code.get(args.length+2).getOpcode()==Type.getReturnType(desc).getOpcode(IRETURN);
++    }
++
++    private static boolean standard(Class<?> owner) throws ReflectiveOperationException, IOException {
++        while (owner!=Container.class) {
++            if (owner.getName().startsWith("net.minecraft.inventory.")) return true;
++            if (!forwards(owner, "func_82846_b", SHIFT)) break;
++            owner=owner.getSuperclass().getMethod("func_82846_b",EntityPlayer.class,int.class).getDeclaringClass();
++        }
++        if (owner==Container.class) return false;
++        MethodNode m=read(owner,"func_82846_b",SHIFT);
++        if (m==null) return false;
++        boolean merge=false;
++        for (AbstractInsnNode ins:m.instructions.toArray()) {
++            if (!(ins instanceof MethodInsnNode)) continue;
++            MethodInsnNode call=(MethodInsnNode)ins;
++            if (call.name.equals("func_75135_a") && call.desc.equals(MERGE) &&
++                (call.owner.equals(Type.getInternalName(owner)) || call.owner.equals(Type.getInternalName(owner.getSuperclass()))))
++                merge=true;
++            if (call.name.equals("func_75215_d")) {
++                AbstractInsnNode prev=ins.getPrevious();
++                while (prev!=null && prev.getOpcode()<0) prev=prev.getPrevious();
++                if (!(prev instanceof FieldInsnNode) || prev.getOpcode()!=GETSTATIC ||
++                    !((FieldInsnNode)prev).name.equals("field_190927_a")) return false;
++            }
++            switch (call.name) {
++                case "insertItem": case "setStackInSlot": case "setItemDirect":
++                case "func_70299_a": case "func_70441_a": case "func_191971_c": case "func_82846_b":
++                    return false;
++            }
++        }
++        return merge;
++    }
++}
+--- a/Srg.java
++++ b/Srg.java
+@@ -11,6 +11,7 @@
+  public String mapMethodName(String o,String n,String d){return members.getOrDefault(o+" "+n+" "+d,n);}
+  public static void main(String[] a)throws Exception{new Srg().run(a);}
+  void run(String[] a)throws Exception{
++  boolean fixtures=Boolean.getBoolean("nfi.testBodies");
+   String o=null;
+   for(String s:Files.readAllLines(Paths.get(a[0]))){
+    String[] p=s.trim().split(" ");
+@@ -22,11 +23,11 @@
+     for(ZipEntry e:Collections.list(f.entries())){
+      if(!e.getName().endsWith(".class"))continue;
+      ClassReader r=new ClassReader(f.getInputStream(e));ClassWriter w=new ClassWriter(0);
+-     r.accept(new ClassRemapper(w,this),ClassReader.SKIP_CODE|ClassReader.SKIP_DEBUG|ClassReader.SKIP_FRAMES);
++     r.accept(new ClassRemapper(w,this),(fixtures ? 0 : ClassReader.SKIP_CODE)|ClassReader.SKIP_DEBUG|ClassReader.SKIP_FRAMES);
+      // Public methods patched into vanilla types by Forge 14.23.5. No game classes ship in the mod.
+      String type=map(r.getClassName());
+-     if(type.equals("net/minecraft/inventory/Slot")) w.visitMethod(1,"getSlotIndex","()I",null,null).visitEnd();
+-     if(type.equals("net/minecraft/client/gui/inventory/GuiContainer")){
++     if(!fixtures && type.equals("net/minecraft/inventory/Slot")) w.visitMethod(1,"getSlotIndex","()I",null,null).visitEnd();
++     if(!fixtures && type.equals("net/minecraft/client/gui/inventory/GuiContainer")){
+        for(String n:new String[]{"getGuiLeft","getGuiTop"}) w.visitMethod(1,n,"()I",null,null).visitEnd();
+        w.visitMethod(1,"getSlotUnderMouse","()Lnet/minecraft/inventory/Slot;",null,null).visitEnd();
+      }
+--- a/tests/BlendCheck.java
++++ b/tests/BlendCheck.java
+@@ -118,7 +118,15 @@
+                 mc.func_71371_a("Blend-"+System.currentTimeMillis(),"Blend",new WorldSettings(42,GameType.SURVIVAL,false,false,WorldType.field_77138_c));
+             }else if(phase==1&&mc.field_71439_g!=null&&mc.field_71441_e!=null&&++t>55){
+                 phase=2;t=0;mc.func_147108_a(null);n.options.sync=false;
+-                server(this::setup);
++                server(()->{
++                    net.minecraft.server.MinecraftServer host=mc.func_71401_C();
++                    net.minecraft.command.ICommand cmd=host.func_71187_D().func_71555_a().get("nfi");
++                    verify(cmd instanceof HookCommand,"hook command registered");
++                    try {cmd.func_184881_a(host,host,new String[]{"hooks"});}
++                    catch(Exception ex){throw new AssertionError(ex);}
++                    verify(!mycraft.yuyears.neofavoriteitems.bootstrap.HookReport.degraded(),"core adapters healthy");
++                    setup();
++                });
+             }else if(phase==2){
+                 t++;
+                 if(t==15){n.set(9,true);n.set(10,true);}
+--- a/tests/BlendNovaCheck.java
++++ b/tests/BlendNovaCheck.java
+@@ -260,6 +260,29 @@
+             return before;
+         }
+     }
++    static class ForwardingMenu extends OtherMenu {
++        ForwardingMenu(EntityPlayer p){super(p,true);}
++        @Override public ItemStack func_82846_b(EntityPlayer p,int id){return super.func_82846_b(p,id);}
++        @Override protected boolean func_75135_a(ItemStack stack,int start,int end,boolean reverse){
++            return super.func_75135_a(stack,start,end,reverse);
++        }
++        @Override public ItemStack func_184996_a(int id,int button,ClickType type,EntityPlayer p){
++            return super.func_184996_a(id,button,type,p);
++        }
++    }
++    static class MixedMenu extends ForwardingMenu {
++        MixedMenu(EntityPlayer p){super(p);}
++        @Override public ItemStack func_82846_b(EntityPlayer p,int id){
++            p.field_71071_by.func_70299_a(9,ItemStack.field_190927_a);
++            return super.func_82846_b(p,id);
++        }
++    }
++    static class AlteredMenu extends ForwardingMenu {
++        AlteredMenu(EntityPlayer p){super(p);}
++        @Override protected boolean func_75135_a(ItemStack stack,int start,int end,boolean reverse){
++            return super.func_75135_a(stack,0,end,reverse);
++        }
++    }
+     static class UnsafeMenu extends OtherMenu {
+         UnsafeMenu(EntityPlayer p){super(p,false);}
+         public ItemStack func_82846_b(EntityPlayer p,int id){return ItemStack.field_190927_a;}
+@@ -269,7 +292,9 @@
+         reset(inv);
+         var old=player.field_71070_bA;
+         Container c=mode==0?(Container)Class.forName("hellfirepvp.modularmachinery.common.container.ContainerUpgradeBus")
+-            .getConstructor(EntityPlayer.class).newInstance(player):mode==3?new UnsafeMenu(player):new OtherMenu(player,mode==2);
++            .getConstructor(EntityPlayer.class).newInstance(player):mode==3?new UnsafeMenu(player):
++                mode==4?new ForwardingMenu(player):mode==5?new MixedMenu(player):
++                mode==6?new AlteredMenu(player):new OtherMenu(player,mode==2);
+         int src=mode==0?36:0;
+         var stack=ae2.core.definitions.AEBlocks.CREATIVE_ENERGY_CELL.stack();
+         stack.func_190920_e(32);
+@@ -286,7 +311,19 @@
+                 denied=(boolean)guard.invoke(ServerLocks.state(mp.field_71135_a),mp,c,c.func_75139_a(src),button,ClickType.QUICK_MOVE);
+             }else denied=ClickGuard.blocks(n,c,c.func_75139_a(src),button,ClickType.QUICK_MOVE,false);
+             String label=(player instanceof EntityPlayerMP?"server ":"client ")+c.getClass().getSimpleName()+" mode="+mode+" button="+button+" room="+limit;
+-            if(mode==3){verify(denied,label+" unsupported route protected");return;}
++            if(mode==3||mode==5||mode==6){
++                if(mode!=3){
++                    Slot locked=c.func_75139_a(1);
++                    verify(!TransferRoute.CACHE.get(c.getClass()).shift,label+" no unsafe delegation");
++                    verify(Transfer.hits(c,-1,9,locked,stack,ClickType.QUICK_MOVE) && count(inv,9)==32,
++                        label+" wrapped partial capacity without mutation");
++                    inv.func_70299_a(9,ItemStack.field_190927_a);
++                    verify(Transfer.hits(c,-1,9,locked,stack,ClickType.QUICK_MOVE) && count(inv,9)==0,
++                        label+" wrapped empty capacity without mutation");
++                }
++                verify(denied,label+" unsupported route protected");return;
++            }
++            if(mode==4&&button==0)verify(Transfer.collectable(c),label+" forwarded collection retains filter");
+             if(limit==33&&mode==0&&button==0){
+                 verify(InventoryHooks.skip(c.func_75139_a(0),stack),label+" locked partial target protected");
+                 inv.func_70299_a(9,ItemStack.field_190927_a);
+@@ -361,6 +398,7 @@
+             for(int b=0;b<2;b++)exercise(p,0,b,33);
+             exercise(p,0,1,4);exercise(p,0,0,0);
+             exercise(p,1,0,33);exercise(p,2,1,33);exercise(p,3,0,33);
++            exercise(p,4,0,33);exercise(p,4,1,4);exercise(p,5,0,33);exercise(p,6,0,33);
+         }catch(Exception ex){throw new RuntimeException(ex);}
+     }
+     void take(int button, net.minecraft.block.Block block)throws Exception{
+--- /dev/null
++++ b/tests/HookCheck.java
+@@ -0,0 +1,77 @@
++package mycraft.yuyears.neofavoriteitems.bootstrap;
++
++import java.io.*;
++import java.util.*;
++import java.util.jar.*;
++import org.objectweb.asm.*;
++import org.objectweb.asm.tree.*;
++import org.objectweb.asm.tree.analysis.*;
++
++/** Transforms real class bytes without loading game classes. Run in a separate JVM. */
++public final class HookCheck {
++    static final ClickTransformer TRANSFORMER = new ClickTransformer();
++    static int checks;
++    static void check(boolean ok, String context) {
++        if (!ok) throw new AssertionError(context);
++        checks++;
++    }
++    static byte[] read(JarFile jar, JarEntry entry) throws IOException {
++        try (InputStream in=jar.getInputStream(entry); ByteArrayOutputStream out=new ByteArrayOutputStream()) {
++            byte[] buf=new byte[8192];
++            for (int n; (n=in.read(buf))!=-1;) out.write(buf,0,n);
++            return out.toByteArray();
++        }
++    }
++    static byte[] remove(byte[] bytes, String method) {
++        ClassNode node=new ClassNode();
++        new ClassReader(bytes).accept(node,0);
++        boolean found=node.methods.removeIf(m -> ((MethodNode)m).name.equals(method));
++        if (!found) throw new AssertionError(method);
++        ClassWriter writer=new ClassWriter(0);
++        node.accept(writer);
++        return writer.toByteArray();
++    }
++    public static void main(String[] args)throws Exception {
++        Map<String,byte[]> originals=new LinkedHashMap<>();
++        Set<String> missing=new LinkedHashSet<>();
++        for (HookAdapter hook: HookRegistry.all()) missing.add(hook.target);
++        int count=0;
++        for (String arg:args) try (JarFile jar=new JarFile(arg)) {
++            for (HookAdapter hook: HookRegistry.all()) {
++                String target=hook.target;
++                JarEntry entry=jar.getJarEntry(target.replace('.','/')+".class");
++                if (entry==null) continue;
++                byte[] original=read(jar,entry);
++                originals.put(target,original);
++                byte[] changed=TRANSFORMER.transform(target,target,original);
++                check(changed!=original,target+" in "+new File(arg).getName());
++                ClassNode checked=new ClassNode();
++                new ClassReader(changed).accept(checked,0);
++                for (Object item:checked.methods) {
++                    MethodNode method=(MethodNode)item;
++                    if ((method.access & (Opcodes.ACC_ABSTRACT|Opcodes.ACC_NATIVE))==0) {
++                        try { new Analyzer<>(new BasicVerifier()).analyze(checked.name,method); }
++                        catch (AnalyzerException error) {throw new AssertionError(target+"."+method.name+method.desc,error);}
++                    }
++                }
++                missing.remove(target);
++                count++;
++            }
++        }
++        check(missing.isEmpty(),"Missing "+missing);
++        check(!HookReport.degraded(),"clean core");
++        System.out.println("COVERAGE "+originals.size()+" targets, "+count+" class files");
++        String mod="invtweaks.container.DirectContainerManager";
++        byte[] broken=remove(originals.get(mod),"moveSome");
++        byte[] snapshot=broken.clone();
++        check(TRANSFORMER.transform(mod,mod,broken)==broken && Arrays.equals(snapshot,broken),"partial edit discarded");
++        check(HookReport.summary().contains("failed=1 ") && !HookReport.degraded(),"optional failure isolated");
++        String good="invtweaks.container.MirroredContainerManager";
++        check(TRANSFORMER.transform(good,good,originals.get(good))!=originals.get(good),"next adapter works");
++        check(TRANSFORMER.transform("x","unregistered",broken)==broken,"unregistered untouched");
++        String container="net.minecraft.inventory.Container";
++        byte[] core=remove(originals.get(container),"func_184996_a");
++        check(TRANSFORMER.transform(container,container,core)==core && HookReport.degraded(),"partial core signals degradation");
++        System.out.println("PASS hook checks "+checks);
++    }
++}
+--- a/tools/check_game.py
++++ b/tools/check_game.py
+@@ -21,6 +21,22 @@
+     hooks = re.findall(r'Click guard installed on ([\w.$]+) \((\d+)\)', text)
+     if not hooks or re.search('Click guard skipped|no matched hooks|VerifyError', text):
+         raise ValueError('Check hook errors in ' + str(log))
++    if '[NFI] NFI hooks |' in text:
++        report = root / 'logs' / 'nfi-hooks.log'
++        lines = report.read_text('utf8').splitlines()
++        if report.stat().st_mtime < installed.stat().st_mtime or 'failed=0 coreDegraded=false' not in lines[0]:
++            raise ValueError('Failed or outdated hook status in ' + str(report))
++        applied = {}
++        for row in lines[1:]:
++            parts = row.split()
++            if parts[2] in ('ABSENT','PENDING'):
++                continue
++            done,total = parts[3].split('/')
++            if parts[2] != 'APPLIED' or done != total:
++                raise ValueError(row)
++            applied[parts[1]] = done
++        if applied != dict(hooks) or len(lines)!=35 or re.search(r'\[NFI\] (WARN|ERROR) ',text):
++            raise ValueError('Hook report differs from runtime log: ' + str(report))
+     return checks, dict(hooks)
+ 
+ if __name__ == '__main__':
+--- /dev/null
++++ b/tools/check_hooks.py
+@@ -0,0 +1,36 @@
++"""Run ASM fixture checks on the selected mod JARs, without installing them."""
++import argparse
++import hashlib
++import os
++from pathlib import Path
++import subprocess
++import tempfile
++
++def main():
++    args = argparse.ArgumentParser()
++    args.add_argument('java_cp', help='ASM 9 (core, tree, analysis) followed by LaunchWrapper')
++    args.add_argument('archives', nargs='+', type=Path, help='Optional integration JARs covering all adapters')
++    args.add_argument('--out', type=Path)
++    options = args.parse_args()
++    jar = Path('nfi.jar')
++    jars = [Path('hook-fixtures.jar'), *options.archives]
++    if not all(p.is_file() for p in [jar, *jars]):
++        raise SystemExit('Missing input JAR. See BUILD.txt and build.py --hook-fixtures')
++    with tempfile.TemporaryDirectory(dir='.') as dest:
++        cp = os.pathsep.join([dest, str(jar), options.java_cp])
++        subprocess.run(['javac', '--release', '8', '-proc:none', '-Xlint:-options', '-cp', cp,
++                        '-d', dest, 'tests/HookCheck.java'], check=True)
++        proc = subprocess.run(['java', '-cp', cp, 'mycraft.yuyears.neofavoriteitems.bootstrap.HookCheck',
++                               *jars], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++        log = proc.stdout.decode('utf8', 'replace')
++        if proc.returncode or 'PASS hook checks' not in log:
++            raise SystemExit(log[-1600:])
++        print(log[log.index('COVERAGE'):].strip())
++        if options.out:
++            header = ['JAR SHA-256 ' + hashlib.sha256(jar.read_bytes()).hexdigest(),
++                      'ASM BasicVerifier. WARN and ERROR after COVERAGE are expected fault injections.',
++                      *[p.name for p in jars]]
++            options.out.write_text('\n'.join(header)+'\n'+log.replace('\r\n','\n'), encoding='utf8')
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b/tools/verify_build.py
+@@ -0,0 +1,44 @@
++"""Compare a candidate NFI JAR with an independent clean build. Ignore ZIP timestamps."""
++import argparse
++from collections import Counter
++import hashlib
++from pathlib import Path
++from zipfile import ZipFile
++
++def contents(path):
++    with ZipFile(path) as jar:
++        names = Counter(jar.namelist())
++        duplicates = sorted(name for name, count in names.items() if count != 1)
++        if duplicates:
++            raise ValueError(f'{path} has duplicate entries {duplicates}')
++        return {name: jar.read(name) for name in names}
++
++def verify(candidate, clean):
++    before = contents(candidate)
++    after = contents(clean)
++    extra = sorted(before.keys() - after.keys())
++    missing = sorted(after.keys() - before.keys())
++    different = sorted(name for name in before.keys() & after.keys() if before[name] != after[name])
++    if extra or missing or different:
++        raise ValueError(f'extra={extra}, missing={missing}, changed={different}')
++    classes = [name for name in before if name.endswith('.class')]
++    if not classes or 'mcmod.info' not in before or 'META-INF/MANIFEST.MF' not in before:
++        raise ValueError('Incomplete NFI artifact')
++    for name in classes:
++        data = before[name]
++        if data[:4] != bytes.fromhex('cafebabe') or int.from_bytes(data[6:8], 'big') != 52:
++            raise ValueError(f'Expected Java 8 class file for {name}')
++        if not name.startswith('mycraft/yuyears/neofavoriteitems/'):
++            raise ValueError(f'Unexpected external class {name}')
++    return len(before), len(classes)
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('candidate', type=Path)
++    parser.add_argument('clean', type=Path)
++    args = parser.parse_args()
++    if args.candidate.samefile(args.clean):
++        parser.error('Supply a separate, clean build')
++    entries, classes = verify(args.candidate, args.clean)
++    print(f'PASS {entries} entries, {classes} Java 8 classes')
++    print('Candidate SHA-256', hashlib.sha256(args.candidate.read_bytes()).hexdigest())

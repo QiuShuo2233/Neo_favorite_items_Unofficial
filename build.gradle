@@ -1,0 +1,155 @@
+import java.security.MessageDigest
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+plugins { id 'java' }
+
+group = 'mycraft.yuyears'
+version = '1.12.2-2.0.0-dev'
+base.archivesName = 'neo_favorite_items-1.12.2-forge'
+if (JavaVersion.current() != JavaVersion.VERSION_1_8) {
+    throw new GradleException('Use JDK 8 for this legacy Forge build. See BUILD.md.')
+}
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+sourceSets { mapper }
+def locked = file('gradle/inputs.lock').readLines('UTF-8').findAll { it.trim() }.collect { row ->
+    def (scope, sha, url) = row.tokenize(' ')
+    [scope:scope, sha:sha, url:url, file:file('.nfi-cache/' + url.tokenize('/').last())]
+}
+def jars = { String scope -> files(locked.findAll {it.scope == scope}.collect {it.file}) }
+def sha256 = { File f ->
+    def md = MessageDigest.getInstance('SHA-256')
+    f.withInputStream { input ->
+        byte[] data = new byte[65536]
+        for (int n = input.read(data); n >= 0; n = input.read(data)) md.update(data,0,n)
+    }
+    md.digest().encodeHex().toString()
+}
+tasks.register('prepareInputs') {
+    group = 'build setup'
+    description = 'Populate and verify the locked local compile and test dependencies.'
+    inputs.file 'gradle/inputs.lock'
+    outputs.files locked.collect {it.file}
+    outputs.upToDateWhen { false }
+    doLast {
+        locked.each { item ->
+            File dest = item.file
+            if (dest.isFile() && sha256(dest) == item.sha) return
+            if (gradle.startParameter.offline) throw new GradleException("Missing or changed offline input: " + dest.name)
+            dest.parentFile.mkdirs()
+            def urls = [item.url]
+            if (item.url.startsWith('https://repo.maven.apache.org/maven2/'))
+                urls.add(item.url.replace('https://repo.maven.apache.org/maven2/', 'https://maven.minecraftforge.net/'))
+            def errors = []
+            for (String address : urls) {
+                File tmp = File.createTempFile('nfi-', '.part',dest.parentFile)
+                try {
+                    logger.lifecycle("Fetching " + address)
+                    def connection = new URL(address).openConnection()
+                    connection.connectTimeout = 20000
+                    connection.readTimeout = 90000
+                    connection.setRequestProperty('User-Agent','NFI-Gradle/1.12.2')
+                    connection.inputStream.withCloseable {stream -> tmp.withOutputStream {it << stream}}
+                    if (sha256(tmp) != item.sha) throw new GradleException('SHA-256 mismatch ' + address)
+                    Files.move(tmp.toPath(),dest.toPath(),StandardCopyOption.REPLACE_EXISTING)
+                    break
+                } catch (IOException problem) { errors.add(problem.message) }
+                finally { tmp.delete() }
+            }
+            if (!dest.isFile() || sha256(dest) != item.sha) throw new GradleException("Failed to fetch " + dest.name + " " + errors)
+        }
+    }
+}
+
+def game = jars('game')
+def forgeJar = game.files.find { it.name.startsWith('forge-') }
+def clientJar = game.files.find { it.name == 'client.jar' }
+def mappings = game.files.find { it.name.endsWith('.zip') }
+def apiJar = layout.buildDirectory.file('local-api/mcp.jar').get().asFile
+def srgJar = layout.buildDirectory.file('local-api/srg.jar').get().asFile
+def runtimeDir = layout.buildDirectory.dir('runtime').get().asFile
+dependencies {
+    mapperImplementation jars('mapper')
+    compileOnly files(apiJar)
+    compileOnly jars('api')
+    testImplementation jars('test')
+}
+tasks.withType(JavaCompile).configureEach {
+    dependsOn 'prepareInputs'
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-proc:none']
+    options.incremental = false
+    options.debugOptions.debugLevel = 'source,lines'
+}
+tasks.register('prepareApi', JavaExec) {
+    dependsOn mapperClasses, 'prepareInputs'
+    inputs.files game
+    outputs.files apiJar, srgJar
+    classpath = sourceSets.mapper.runtimeClasspath
+    mainClass = 'LegacyMappings'
+    args 'api', forgeJar, mappings, clientJar, apiJar, srgJar
+}
+compileJava.dependsOn 'prepareApi'
+test {
+    useJUnit()
+    testLogging { events 'passed', 'failed'; showStandardStreams = true }
+}
+tasks.register('runtimeClasses', JavaExec) {
+    dependsOn classes, mapperClasses
+    inputs.files sourceSets.main.output.classesDirs, forgeJar, mappings, srgJar
+    outputs.dir runtimeDir
+    classpath = sourceSets.mapper.runtimeClasspath
+    mainClass = 'LegacyMappings'
+    args 'reobf', forgeJar, mappings, srgJar, sourceSets.main.output.classesDirs.singleFile, runtimeDir
+    doFirst { delete runtimeDir }
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    reproducibleFileOrder = true
+    preserveFileTimestamps = false
+}
+jar { enabled = false }
+def runtimeJar = tasks.register('reobfJar', Jar) {
+    group = 'build'
+    dependsOn 'runtimeClasses', test
+    archiveFileName = "neo_favorite_items-1.12.2-forge-2.0.0-dev.jar"
+    from runtimeDir
+    from sourceSets.main.output.resourcesDir
+    manifest { from 'manifest.mf' }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+assemble.dependsOn runtimeJar
+tasks.register('verifyJar') {
+    group = 'verification'
+    dependsOn runtimeJar
+    inputs.file runtimeJar.flatMap { it.archiveFile }
+    doLast {
+        File artifact = runtimeJar.get().archiveFile.get().asFile
+        new java.util.jar.JarFile(artifact).withCloseable { jf ->
+            def entries = Collections.list(jf.entries())
+            def classes = entries.findAll {it.name.endsWith('.class')}
+            def path = 'mycraft/yuyears/neofavoriteitems/'
+            assert classes.size() > 0
+            assert jf.manifest.mainAttributes.getValue('FMLCorePlugin') == 'mycraft.yuyears.neofavoriteitems.bootstrap.Loading'
+            assert jf.getEntry(path + 'legacy/Entry.class') && jf.getEntry(path + 'bootstrap/Loading.class')
+            def support = jf.getEntry(path + 'PlatformFavoriteSupport.class')
+            def body = jf.getInputStream(support).withCloseable { new String(it.bytes, 'ISO-8859-1') }
+            assert body.contains('func_110549_a') && !body.contains('onResourceManagerReload') : 'Unmapped resource reload lambda'
+            assert jf.getEntry('mcmod.info') && jf.getEntry('LICENSE')
+            assert entries*.name.unique().size() == entries.size()
+            assert !entries.any { it.name.endsWith('.jar') || it.name.endsWith('.zip') || it.name.startsWith('tests/') }
+            classes.each { entry ->
+                assert entry.name.startsWith(path) && !entry.name.contains('Test.class')
+                new DataInputStream(jf.getInputStream(entry)).withCloseable { stream ->
+                    stream.readInt()
+                    stream.readUnsignedShort()
+                    assert stream.readUnsignedShort() == 52
+                }
+            }
+            println("Verified " + classes.size() + " Java 8 classes | SHA-256 " + sha256(artifact))
+        }
+    }
+}
+check.dependsOn 'verifyJar'

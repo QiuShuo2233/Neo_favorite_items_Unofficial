@@ -26,6 +26,7 @@ import java.util.concurrent.TimeUnit;
 @Mod(modid="nfi_sg_test",version="1",dependencies="required-after:neo_favorite_items;required-after:ae2")
 public class NativeCheck {
     int phase,t;
+    ae2.parts.reporting.CraftingTerminalPart terminal;
     Nfi n;
     Minecraft m;
     @Mod.EventHandler public void init(FMLPostInitializationEvent e){
@@ -138,6 +139,39 @@ public class NativeCheck {
                     ScreenShotHelper.func_148259_a(m.field_71412_D,"after.png",m.field_71443_c,m.field_71440_d,m.func_147110_a());
                     var inv=m.field_71439_g.field_71071_by;
                     verify(count(inv,0)==4&&count(inv,9)==7&&count(inv,35)==5&&count(inv,15)==0&&count(inv,21)==0&&count(inv,2)==0,"client inventory synced");
+                    server(()->{player().func_71053_j();terminal=TerminalNine.build(player());});
+                    phase=9;t=0;
+                }
+            }else if(phase==9){
+                if(++t==55)server(()->ae2.core.gui.GuiOpener.openPartGui(player(),ae2.container.GuiIds.GuiKey.CRAFTING_TERMINAL,terminal));
+                if(t<85)return;
+                int step=(t-85)/30,k=(t-85)%30;
+                if(k==0){server(()->TerminalNine.fixture(player(),step));TerminalNine.rules(n,step);}
+                if(k==13){
+                    if(step==0||step==5)server(()->TerminalNine.commitCheck(player(),step==5));
+                    TerminalNine.transfer(m.field_71439_g,step);
+                }
+                if(k==26)server(()->TerminalNine.check(player(),step));
+                if(step==TerminalNine.STEPS&&k==29){
+                    phase=13;t=0;TerminalNine.rules(n,0);n.set(10,false);
+                }
+            }else if(phase==13){
+                ++t;
+                if(t==12)server(()->TerminalNine.radio(player(),false));
+                if(t==35)TerminalNine.move(m,1);
+                if(t==42)TerminalNine.move(m,10);
+                if(t==60)server(()->TerminalNine.radioCheck(player()));
+                if(t==65)server(()->TerminalNine.radio(player(),true));
+                if(t<90)return;
+                int[] cases={0,1,3,4,5,7};
+                int index=(t-90)/32,step=cases[index],k=(t-90)%32;
+                if(k==0){
+                    verify(m.field_71439_g.field_71070_bA instanceof ae2.container.me.items.ContainerWirelessCraftingTerm,"wireless crafting menu "+step);
+                    server(()->TerminalNine.fixture(player(),step));TerminalNine.rules(n,step);
+                }
+                if(k==15)TerminalNine.transfer(m.field_71439_g,step);
+                if(k==28)server(()->TerminalNine.check(player(),step));
+                if(index==cases.length-1&&k==31){
                     System.out.println("CHECK DONE");phase=3;m.func_71400_g();
                 }
             }

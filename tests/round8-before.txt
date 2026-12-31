@@ -1,0 +1,17 @@
+Round 7 9e0f3ab03588d6fa1703c4eba4ae3e008508df8fc697c83111b9941566e41f58
+PRESSURE 0 handler=ae2.integration.modules.hei.StandardRecipeTransferHandler enabled=true
+CHECK FAIL pressure step=0 locked=0 free=0 grid=2
+PRESSURE 1 handler=ae2.integration.modules.hei.StandardRecipeTransferHandler enabled=true
+CHECK FAIL pressure step=1 locked=0 free=2 grid=2
+PRESSURE 2 handler=ae2.integration.modules.hei.StandardRecipeTransferHandler enabled=true
+CHECK FAIL pressure step=2 locked=0 free=1 grid=2
+PRESSURE 3 handler=ae2.integration.modules.hei.StandardRecipeTransferHandler enabled=true
+CHECK OK pressure step=3 locked=0 free=0 grid=2
+PRESSURE 4 handler=ae2.integration.modules.hei.StandardRecipeTransferHandler enabled=true
+CHECK FAIL pressure step=4 locked=0 free=2 grid=6
+PRESSURE 5 handler=ae2.integration.modules.hei.StandardRecipeTransferHandler enabled=true
+CHECK FAIL pressure step=5 locked=2 free=0 grid=0
+PRESSURE 6 handler=mezz.jei.transfer.PlayerRecipeTransferHandler enabled=true
+CHECK OK pressure step=6 locked=2 free=0 grid=2
+PRESSURE 7 handler=mezz.jei.transfer.PlayerRecipeTransferHandler enabled=true
+CHECK OK pressure step=7 locked=2 free=0 grid=0

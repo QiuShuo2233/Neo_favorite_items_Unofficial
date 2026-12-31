@@ -1,0 +1,134 @@
+JAR SHA-256 44579f9bfa567e25e563d8d2d480dec649bf2ffe9b648eb728bf17f709f90a6a
+Random server.prevent_quick_move, logic.visual_feedback, color_mode_label, z_index, SWAP, LEFT, anchor_label, 物品记忆精度, offset, 数据保存
+
+solo
+NFI hooks | applied=8 pending=1 absent=30 failed=0 coreDegraded=false
+PASS solo mode
+PASS solo feedback false
+PASS solo feedback true
+PASS solo colorMode reload=0 10,10,2,MULTIPLY
+PASS solo colorMode reload=1 10,10,2,MULTIPLY
+PASS solo colorMode reload=0 10,10,2,GRAYSCALE
+PASS solo colorMode reload=1 10,10,2,GRAYSCALE
+PASS solo anchor reload=0 14,10,2,GRAYSCALE
+PASS solo anchor reload=1 14,10,2,GRAYSCALE
+PASS solo anchor reload=0 18,10,2,GRAYSCALE
+PASS solo anchor reload=1 18,10,2,GRAYSCALE
+PASS solo offset reload=0 15,12,2,GRAYSCALE
+PASS solo offset reload=1 15,12,2,GRAYSCALE
+PASS solo offset reload=0 18,10,2,GRAYSCALE
+PASS solo offset reload=1 18,10,2,GRAYSCALE
+PASS solo zIndex reload=0 18,10,0,GRAYSCALE
+PASS solo zIndex reload=1 18,10,0,GRAYSCALE
+PASS solo zIndex reload=0 18,10,7,GRAYSCALE
+PASS solo zIndex reload=1 18,10,7,GRAYSCALE
+PASS solo reset reload=0 10,10,2,NATIVE
+PASS solo reset reload=1 10,10,2,NATIVE
+PASS solo precision 1
+PASS solo precision 2
+PASS solo precision 0
+PASS solo clicks true false
+PASS solo clicks true true
+PASS solo clicks false true
+PASS solo clicks false false
+PASS solo admin
+PASS solo persist true
+PASS solo quick true
+PASS solo admin
+PASS solo persist true
+PASS solo quick false
+PASS solo admin
+PASS solo persist false
+PASS solo quick false
+PASS solo admin
+PASS solo persist true
+PASS solo quick true
+PASS solo persist true
+PASS solo quick true
+DONE solo failures=0
+
+only
+NFI hooks | applied=8 pending=1 absent=30 failed=0 coreDegraded=false
+PASS only mode
+PASS only feedback false
+PASS only feedback true
+PASS only colorMode reload=0 10,10,2,MULTIPLY
+PASS only colorMode reload=1 10,10,2,MULTIPLY
+PASS only colorMode reload=0 10,10,2,GRAYSCALE
+PASS only colorMode reload=1 10,10,2,GRAYSCALE
+PASS only anchor reload=0 14,10,2,GRAYSCALE
+PASS only anchor reload=1 14,10,2,GRAYSCALE
+PASS only anchor reload=0 18,10,2,GRAYSCALE
+PASS only anchor reload=1 18,10,2,GRAYSCALE
+PASS only offset reload=0 15,12,2,GRAYSCALE
+PASS only offset reload=1 15,12,2,GRAYSCALE
+PASS only offset reload=0 18,10,2,GRAYSCALE
+PASS only offset reload=1 18,10,2,GRAYSCALE
+PASS only zIndex reload=0 18,10,0,GRAYSCALE
+PASS only zIndex reload=1 18,10,0,GRAYSCALE
+PASS only zIndex reload=0 18,10,7,GRAYSCALE
+PASS only zIndex reload=1 18,10,7,GRAYSCALE
+PASS only reset reload=0 10,10,2,NATIVE
+PASS only reset reload=1 10,10,2,NATIVE
+PASS only precision 1
+PASS only precision 2
+PASS only precision 0
+PASS only clicks true false
+PASS only clicks true true
+PASS only clicks false true
+PASS only clicks false false
+PASS only unpaired no admin
+DONE only failures=0
+
+remote
+NFI hooks | applied=8 pending=1 absent=30 failed=0 coreDegraded=false
+PASS remote mode
+PASS remote feedback false
+PASS remote feedback true
+PASS remote colorMode reload=0 10,10,2,MULTIPLY
+PASS remote colorMode reload=1 10,10,2,MULTIPLY
+PASS remote colorMode reload=0 10,10,2,GRAYSCALE
+PASS remote colorMode reload=1 10,10,2,GRAYSCALE
+PASS remote anchor reload=0 14,10,2,GRAYSCALE
+PASS remote anchor reload=1 14,10,2,GRAYSCALE
+PASS remote anchor reload=0 18,10,2,GRAYSCALE
+PASS remote anchor reload=1 18,10,2,GRAYSCALE
+PASS remote offset reload=0 15,12,2,GRAYSCALE
+PASS remote offset reload=1 15,12,2,GRAYSCALE
+PASS remote offset reload=0 18,10,2,GRAYSCALE
+PASS remote offset reload=1 18,10,2,GRAYSCALE
+PASS remote zIndex reload=0 18,10,0,GRAYSCALE
+PASS remote zIndex reload=1 18,10,0,GRAYSCALE
+PASS remote zIndex reload=0 18,10,7,GRAYSCALE
+PASS remote zIndex reload=1 18,10,7,GRAYSCALE
+PASS remote reset reload=0 10,10,2,NATIVE
+PASS remote reset reload=1 10,10,2,NATIVE
+PASS remote precision 1
+PASS remote precision 2
+PASS remote precision 0
+PASS remote clicks true false
+PASS remote clicks true true
+PASS remote clicks false true
+PASS remote clicks false false
+PASS remote admin
+PASS remote persist true
+PASS remote quick true
+PASS remote admin
+PASS remote persist true
+PASS remote quick false
+PASS remote admin
+PASS remote persist false
+PASS remote quick false
+PASS remote admin
+PASS remote persist true
+PASS remote quick true
+PASS remote persist true
+PASS remote quick true
+DONE remote failures=0
+
+remote-server
+NFI hooks | applied=7 pending=2 absent=30 failed=0 coreDegraded=false
+CORE net.minecraft.entity.player.InventoryPlayer APPLIED 9/9
+PASS mask=2 quick=false persist=true
+PASS mask=3 quick=true persist=true
+PASS mask=0 quick=false persist=false

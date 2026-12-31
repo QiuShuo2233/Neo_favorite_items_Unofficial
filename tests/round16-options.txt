@@ -1,0 +1,99 @@
+JAR SHA-256 d0c3af0b391b1b8626ff27e4e05844ea17a970171459fc38537f17777e3a11a1
+Random server.prevent_drop, RIGHT, PLACE, color_mode_label, logic.pitch, FOOD, clip, logic.visual_feedback, DRAG, offset
+F8 GUI closed
+OPTION PASS solo no second Bogo mirror on upgrade
+OPTION PASS solo Alt Tab F8
+F8 GUI mycraft.yuyears.neofavoriteitems.client.NeoFavoriteItemsConfigScreen
+OPTION PASS solo F8 opens settings
+OPTION PASS solo settings handler
+F8 GUI closed
+OPTION PASS solo Bauble mapping 0
+OPTION PASS solo Bauble mapping 1
+OPTION PASS solo Bauble mapping 2
+OPTION PASS solo Bauble mapping 3
+OPTION PASS solo Bauble mapping 4
+OPTION PASS solo Bauble mapping 5
+OPTION PASS solo Bauble mapping 6
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 0 actions=6
+OPTION PASS solo card 1 actual=1
+OPTION PASS solo card isolation 1
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 1 actions=6
+OPTION PASS solo card 0 actual=0
+OPTION PASS solo card isolation 0
+OPTION PASS solo bag menu 3
+OPTION PASS solo bag pickup and shift 0 actions=6
+OPTION PASS solo server page mask
+OPTION PASS solo selected empty
+OPTION PASS solo stale server mask excludes missing card
+OPTION PASS solo removed card releases page keeps socket
+OPTION PASS solo same page reinsert
+OPTION PASS solo handy off
+OPTION PASS solo handy on same menu
+OPTION PASS solo duplicate suspended
+OPTION PASS solo bag recovered
+OPTION PASS solo iron chest 3
+OPTION PASS solo manual marker only
+OPTION PASS solo guard without Tab
+OPTION PASS solo Tab with key patch
+OPTION PASS solo Tab release with key patch
+OPTION PASS solo deny number client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo allow number client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS solo follow stone to slot 9 bits=512
+OPTION PASS solo server follow stone
+OPTION PASS solo follow guards original item only
+OPTION PASS solo fixed mode
+OPTION PASS solo fixed swap client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS solo fixed lock stays on slot 0
+Q input event=1 afterGuard=0 selected=0 screen=null mode=0
+OPTION PASS solo Q action queue
+OPTION PASS solo deny Q and stack throw client=3xtile.sapling@0 / 8xtile.stone@0 server=3xtile.sapling@0 / 8xtile.stone@0
+Q input event=1 afterGuard=1 selected=0 screen=null mode=1
+OPTION PASS solo Q action queue
+OPTION PASS solo allow Q after number client=2xtile.sapling@0 / 8xtile.stone@0 server=2xtile.sapling@0 / 8xtile.stone@0
+OPTION PASS solo rule RIGHT
+OPTION PASS solo rule PLACE
+OPTION PASS solo rule FOOD
+OPTION PASS solo rule DRAG
+OPTION PASS solo visual feedback
+OPTION PASS solo pitch
+OPTION PASS solo clip
+OPTION PASS solo color
+OPTION PASS solo offset 13,12
+OPTION PASS solo server rule changed
+OPTION PASS solo server rule restored
+OPTION PASS solo survival
+Q input event=1 afterGuard=0 selected=0 screen=null mode=0
+OPTION PASS solo Q action queue
+OPTION PASS solo survival deny Q client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo keepInventory gamerule
+OPTION PASS solo respawn lock
+OPTION PASS solo death retention client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo reload lock
+OPTION PASS solo reload items client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION PASS solo CPU assembler accepts crafting pattern
+OPTION PASS solo CPU real crafting CPU
+OPTION PASS solo CPU real encoded pattern
+OPTION PASS solo CPU server lock
+OPTION PASS solo CPU two network inputs
+OPTION PASS solo CPU network plan
+OPTION PASS solo CPU job accepted null
+OPTION PASS solo CPU crafted output=1 remaining=0
+OPTION PASS solo CPU locked stack intact
+OPTION PASS solo CPU client lock intact
+FULLSOAK ticks=600 elapsed=30 heapMiB=2173 closed=3 retained=1
+FULLSOAK ticks=1200 elapsed=60 heapMiB=2177 closed=6 retained=1
+FULLSOAK ticks=1800 elapsed=90 heapMiB=2179 closed=9 retained=1
+FULLSOAK ticks=2400 elapsed=120 heapMiB=2184 closed=12 retained=0
+FULLSOAK ticks=3000 elapsed=150 heapMiB=2188 closed=15 retained=0
+FULLSOAK ticks=3600 elapsed=180 heapMiB=2195 closed=18 retained=1
+FULLSOAK ticks=4200 elapsed=210 heapMiB=2198 closed=21 retained=1
+FULLSOAK ticks=4800 elapsed=240 heapMiB=2200 closed=24 retained=1
+FULLSOAK ticks=5400 elapsed=270 heapMiB=2204 closed=27 retained=1
+FULLSOAK ticks=6000 elapsed=300 heapMiB=2202 closed=30 retained=1
+OPTION PASS solo retention and lock
+OPTION PASS solo post soak counts client=8xtile.stone@0 / 3xtile.sapling@0 server=8xtile.stone@0 / 3xtile.sapling@0
+OPTION DONE solo failures=0
